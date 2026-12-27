@@ -91,7 +91,11 @@ the window before the aperture cones overlap. A
 identifies the propagation errors that still need to decay with screen
 distance. [The far-field report](SLIT_FAR_FIELD.md) records the instability
 of the original preparation and the time-step and wall-preparation tests.
-The live-aperture far-screen convergence gate remains open.
+[The screen gate](LeanYoungInterferenceDerivation/SlitScreenGate.lean)
+certifies wall escape in the original history and gives an exact moving-window
+readout of its leading signal. The window misses the expected slower
+long-wave arrival at large depths. The live-aperture far-screen convergence
+gate remains open.
 
 ## Verify
 

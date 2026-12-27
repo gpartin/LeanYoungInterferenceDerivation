@@ -5,3 +5,4 @@ import LeanYoungInterferenceDerivation.ScreenWitness
 import LeanYoungInterferenceDerivation.SlitBarrier
 import LeanYoungInterferenceDerivation.LiveSlits
 import LeanYoungInterferenceDerivation.SlitScreenTransfer
+import LeanYoungInterferenceDerivation.SlitScreenGate

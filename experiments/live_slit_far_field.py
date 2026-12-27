@@ -151,15 +151,79 @@ def coordinate_screen(time_step, balanced, amplitude):
             "field_peak": maximum, "screens": observations}
 
 
+
+def leading_screen(delay):
+    """Read the original launch in a forward window at a fixed layer delay."""
+    depths = (20, 40, 70, 100)
+    step_size = 1 / 16
+    depth_origin, height, width = 12, 244, 440
+    depth, baseline = np.indices((height, width), sparse=True)
+    depth = depth - depth_origin
+    baseline = baseline - width // 2
+    material_plane = np.broadcast_to(depth == 1, (height, width))
+    left = np.abs(baseline + 12) <= 5
+    right = np.abs(baseline - 12) <= 5
+    material = np.stack((
+        material_plane & ~(left | right), material_plane & ~left,
+        material_plane & ~right, material_plane,
+    ), axis=-1)
+    current = np.zeros((4, height, width, 4))
+    current[0] = 22 * material
+    current[2] = np.where(material, 15, 19)
+    current[3] = (depth == 0)[..., None]
+    previous = current.copy()
+    previous[0] /= 2
+    previous[3] = 0
+    center = width // 2
+    observations = []
+    for layer in range(1, max(depths) + delay + 1):
+        station = layer - delay
+        if station in depths:
+            fields = current[3, depth_origin + station, center - 45:center + 46]
+            total, one_left, one_right = (fields[:, :3] - fields[:, 3:]).T
+            peak = np.max(np.abs(total))
+            if np.isfinite(peak) and peak > 0:
+                total, one_left, one_right = np.array([total, one_left, one_right]) / peak
+                center_amplitude = total[45]
+                center_power = one_left[45] ** 2 + one_right[45] ** 2
+                observations.append({
+                    "depth": station,
+                    "contrast_peak": float(peak),
+                    "center_over_peak_amplitude": float(center_amplitude),
+                    "center_over_single_opening_power": (
+                        float(center_amplitude**2 / center_power) if center_power else None
+                    ),
+                    "relative_additivity_error": float(np.max(np.abs(total-one_left-one_right))),
+                    "signed_profile": total[5:86:10].round(5).tolist(),
+                })
+            else:
+                observations.append({"depth": station, "finite": bool(np.isfinite(peak))})
+        with np.errstate(over="ignore", invalid="ignore"):
+            new = step(previous, current, step_size)
+            new[:, :max(0, layer + 1 - delay + depth_origin)] = 0
+        previous, current = current, new
+    return {"delay": delay, "screens": observations}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=("original", "timestep", "balanced"))
-    parser.add_argument("--step", type=float, required=True)
+    parser.add_argument("case", choices=("original", "timestep", "balanced", "leading"))
+    parser.add_argument("--step", type=float)
     parser.add_argument("--duration", type=float, default=6)
     parser.add_argument("--amplitude", type=float)
+    parser.add_argument("--delay", type=int, default=7)
     arguments = parser.parse_args()
+    if arguments.case == "leading":
+        if arguments.step is not None and arguments.step != 1 / 16:
+            parser.error("The leading window uses the original V3.7 step of 1/16.")
+        if not 1 <= arguments.delay <= 12:
+            parser.error("The leading-window diagnostic accepts delays between 1 and 12.")
+    elif arguments.step is None:
+        parser.error("--step is required for this diagnostic.")
     if arguments.case == "original":
         result = original_controls(arguments.step, arguments.duration)
+    elif arguments.case == "leading":
+        result = leading_screen(arguments.delay)
     else:
         balanced = arguments.case == "balanced"
         amplitude = arguments.amplitude if arguments.amplitude is not None else (0.025 if balanced else 1)

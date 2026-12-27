@@ -94,3 +94,74 @@ python experiments/live_slit_far_field.py timestep --step 0.00390625
 python experiments/live_slit_far_field.py timestep --step 0.00390625 --amplitude 0.1
 python experiments/live_slit_far_field.py balanced --step 0.025
 ```
+
+## Restart plan for the exact original screen
+
+The requested finish line is a long-range local detector fringe law with a
+nonvanishing single-opening reference from the same fixed-step history. The
+only live input is the existing incoming layer plus the existing material
+layers. No restarted outgoing states, frozen wall, prescribed propagation
+phase or altered action can close that gate.
+
+At owner revision `5c080f18ee81e0f1860d0a6e2dc9517fd0cc99a4`,
+`SlitPlanar.native_history` identifies the full update on a planar
+solid patch, `Causality.causal_box` transfers a sufficiently wide patch
+from the actual two-slit shot, and `SlitScreenTransfer.local_screen_error`
+gives the precise screen defects. Core remains pinned at
+`c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`. The prepared-sphere
+`OutgoingScreen.screen_family` cannot be used on this wall. The
+C19Workspace discovery invocation reported missing registry entries,
+including this owner. The registered Young workspace and directly inspected
+proof sources supply the named dependencies.
+
+The first check is an exact enclosure of the loaded wall, with and without
+the incident signal, at the original step. Then test the time-gating repair
+under the actual causal speed of the update. A failed stability premise
+obstructs the existing stable-propagation argument. A proof that all possible
+local detector limits fail would require a separate screen-level obstruction.
+
+The registered Young workspace also reported missing entries for three
+neighboring checkouts. Its public search requires a public C19Core snapshot
+that is absent locally. The exact pinned local C19Core was available and
+used by the shared-cache build.
+
+## Same-history moving window
+
+The wall certificate evaluates rounded rational enclosures of the exact
+nonlinear recurrence. At layer 12 and native step 1/16, the axial χ of a
+solid patch exceeds `10^32` with and without the original light. Native
+finite propagation transfers the lit result to baseline 30, depth 1 on
+the actual two-slit history. The no-light calculation preserves the wall
+preparation and omits the incident transverse input.
+
+A detector beyond depth 13 sees zero aperture contrast throughout the
+window ending at layer 12. A moving window makes a different repair.
+`leading_region_exact` proves that retaining only sites ahead of a boundary
+that advances one depth per layer computes the original values of both
+fields in that region. This lets a detector follow the leading signal on
+the same history. `leading_window_misses_long_wave` proves a limitation
+of any fixed delay. At sufficient depth it has already passed the arrival
+scheduled by the continuum speed √12.
+
+A coordinate-screen run used delay 7 at the original step, wall and launch.
+The peaks below are absolute transverse contrasts after subtracting the
+solid-wall reading. The midpoint rises relative to the two broadened
+lobes while the entire precursor becomes extremely faint.
+
+| Screen depth in cubes | Peak contrast | Midpoint amplitude / peak |
+| ---: | ---: | ---: |
+| 20 | 5.96e-21 | 0.0095 |
+| 40 | 4.18e-46 | 0.0816 |
+| 70 | 7.64e-85 | 0.234 |
+| 100 | 5.33e-124 | 0.386 |
+
+The finite samples show near-additivity and no repeating troughs in that
+window. The absolute peak and profile are numerical diagnostics. The
+remaining implication is a local screen bound around the slower optical
+arrival with a nonzero reference and controlled phase and additivity
+defects. The exact wall escape and the leading-window timing restriction
+leave that implication open.
+
+```text
+python -B experiments/live_slit_far_field.py leading --delay 7
+```

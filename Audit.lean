@@ -60,3 +60,11 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.SlitScreenTransfer.restoring_slope
 #print axioms YoungInterference.SlitScreenTransfer.original_step_above_radial_threshold
 #print axioms YoungInterference.SlitScreenTransfer.local_screen_error
+#print axioms YoungInterference.SlitWallCertificate.original_solid_data
+#print axioms YoungInterference.SlitWallCertificate.solid_wall_escape
+#print axioms YoungInterference.SlitScreenGate.lit_wall_escape
+#print axioms YoungInterference.SlitScreenGate.before_wall_arrival
+#print axioms YoungInterference.SlitScreenGate.early_screen_is_silent
+#print axioms YoungInterference.SlitScreenGate.leading_region_exact
+#print axioms YoungInterference.SlitScreenGate.leading_screen_sample
+#print axioms YoungInterference.SlitScreenGate.leading_window_misses_long_wave
