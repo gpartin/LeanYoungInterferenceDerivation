@@ -73,6 +73,17 @@ and takes the far-screen limit third. A material slit, a dynamically occupied
 matter background, and fully internal clock and ruler calibration remain open.
 See the [red-team review](SCREEN_REVIEW.md).
 
+## Live slit encounter
+
+[The exact finite slit test](LeanYoungInterferenceDerivation/LiveSlits.lean)
+starts with a single upstream wavefront and two openings in a prepared
+material plane. Both fields evolve by V3.7. The transverse signal behind
+each opening exceeds its separately sealed control and the reading between
+the openings. Lean checks this at two successive downstream depths and
+proves that the wall alone cannot generate the measured transverse signal
+from its axial preparation. The [slit report](SLIT_RESEARCH.md) gives the
+scope of the proof, the numerical controls, and the remaining screen bridge.
+
 ## Verify
 
 Run `python verify.py` with the pinned Lean toolchain in a standalone

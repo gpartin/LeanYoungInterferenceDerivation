@@ -2,3 +2,5 @@ import LeanYoungInterferenceDerivation.Propagation
 import LeanYoungInterferenceDerivation.Causality
 import LeanYoungInterferenceDerivation.OutgoingScreen
 import LeanYoungInterferenceDerivation.ScreenWitness
+import LeanYoungInterferenceDerivation.SlitBarrier
+import LeanYoungInterferenceDerivation.LiveSlits

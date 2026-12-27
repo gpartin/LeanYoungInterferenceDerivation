@@ -41,3 +41,14 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.OutgoingScreen.outgoing_screen
 #print axioms YoungInterference.OutgoingScreen.screen_family
 #print axioms YoungInterference.OutgoingScreen.far_family
+#print axioms YoungInterference.SlitBarrier.fixed_positive_axial
+#print axioms YoungInterference.SlitBarrier.native_static_positive_wall
+#print axioms YoungInterference.SlitBarrier.two_hop_arrival
+#print axioms YoungInterference.SlitPlanar.rational_transmission
+#print axioms YoungInterference.SlitPlanar.native_step
+#print axioms YoungInterference.SlitPlanar.native_history
+#print axioms YoungInterference.LiveSlits.exact_action
+#print axioms YoungInterference.LiveSlits.no_preplaced_exit_signal
+#print axioms YoungInterference.LiveSlits.dark_without_incident
+#print axioms YoungInterference.LiveSlits.one_launch_two_openings
+#print axioms YoungInterference.LiveSlits.two_local_outputs
