@@ -165,7 +165,7 @@ private theorem encl_step (h : ℚ) {a b c d : Cell Ball} {w x y z : Cell ℚ}
       (encl_mul (encl_point (h^2)) hz))
   have areaTerm {a : Ball} {x : ℚ} (hx : a.Encloses x) :=
     encl_mul (encl_mul (encl_mul (encl_point 2) hx) hg) (encl_point ((361 : ℚ)⁻¹))
-  simp only [encloses, intervalStep, advanceCell, div_eq_mul_inv]
+  simp only [encloses, intervalStep, advanceCell, advanceLoaded, div_eq_mul_inv]
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact step hp ho₀ (encl_sub (encl_mul hsum hp) (areaTerm hv))
   · exact step hq ho₁ (encl_add (encl_mul hsum hq) (areaTerm hr))

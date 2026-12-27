@@ -165,3 +165,97 @@ leave that implication open.
 ```text
 python -B experiments/live_slit_far_field.py leading --delay 7
 ```
+
+## Late-arrival isolation plan
+
+At owner revision `1420ea4`, `SlitScreenGate.leading_region_exact`
+preserves the leading history and `leading_window_misses_long_wave`
+excludes the fixed-delay repair at the long-wave schedule. The lit solid
+patch certificate establishes loss of stability in χ. It leaves open
+whether the transverse aperture signal alone can be recovered after
+subtracting the identical sealed run.
+
+The staged check is to derive the two-coordinate update directly from
+the same 18 native bonds, enclose the actual lit edge and sealed control
+beyond the wall, then test frequency demodulation and short smoothing
+windows on that matched transverse reading. For the requested pass the
+original launch and wall must give a nonzero slower precursor or
+propagating tone at a local detector, with Young phase and additivity
+errors controlled as detector range increases. Artificial outgoing
+profiles, a moved wall, a changed launch, and an altered update cannot
+enter the live side. A local broadband impulse proves a scoped filter
+obstruction. A far-screen no-go would need estimates at unbounded depth.
+
+The pinned C19Core is `c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`.
+The proof providers are the existing exact-history, causal-box and
+rounded wall-enclosure modules. The prepared-sphere receiver theorem
+still lacks a matched live-source handoff.
+
+### Native source split and filter test
+
+The sheet reduction retains both live fields and follows the original
+three-dimensional action on the preparation invariant along the slit length.
+The projected stencil sums the same 18 native bonds into four cardinal
+weights of 4 and four diagonal weights of 1. The matched transverse history
+starts with zero contrast. Lean proves that it is the retarded response
+of the native spring operator driven by the difference of the two actual
+nonlinear transverse loads. Removing the entire drive gives the zero
+response.
+
+The early cutoff keeps drive indices 0 through 4. Those updates produce
+layers through 6, the interval with independent aperture contributions
+already proved by finite propagation. The full observed history equals
+the sum of the retarded early and late responses at every site and layer.
+The early term contains two exact translates separated by 24 cubes and
+has the Young angular cosine-squared factor at any downstream depth.
+The cutoff acts on the observed drive. It introduces no outgoing Cauchy
+profiles into the live history.
+
+The coordinate screen of the isolated early term selects the C19
+frequency at an axial wavelength of 9 cubes. The normalized bright
+center was 2 at all four distances. The carrier, receive window and
+spatial stencil were identical across aperture controls. Doubling the
+periodic box reproduced the following values to the reported precision.
+
+| Depth in cubes | First nominal dark intensity | RMS fringe-shape error |
+| ---: | ---: | ---: |
+| 25 | 0.392 | 0.435 |
+| 45 | 0.173 | 0.292 |
+| 70 | 0.0945 | 0.204 |
+| 100 | 0.0604 | 0.134 |
+
+The numerical full record still contains the late drive. After subtracting
+the lit sealed control, the magnitude at baseline −18 and depth 2 at
+layer 10 was about 3.46e48. At that update the largest local transverse
+force contribution in the open run was the reciprocal area term
+(about −8.85e50, compared with −2.13e40 from the direct spring).
+Arbitrary-exponent runs at 30 and 60 digits reproduced the same reported
+magnitudes. At depth 4, layer 19 and depth 6, layer 29, the base-ten
+logarithms of absolute contrast were about 4.95e9 and 5.13e18, respectively.
+The depth and layer choices are near the candidate slower arrival
+schedule. The results are finite numerical diagnostics.
+
+The local three-tap inequality explains why changing the selected
+frequency or using the alternating-mode smoother can fail. If the
+last sample dominates the earlier two by the stated bounds, the
+resulting tone or smoothed reading still has a large contribution
+from that last sample.
+
+Lean also proves that a local time-window measurement is the sum of
+the early-source and late-source records with identical weights.
+The intensity error from discarding the late source is at most its
+amplitude times twice the early amplitude plus its own amplitude.
+
+The numerical lower bounds for individual edge samples remain a
+diagnostic. The optional two-coordinate rational checker is preserved
+in the local build directory for follow-up. The audited filter results
+take the three sample bounds as explicit hypotheses.
+
+The early angular identity is exact. A local-screen asymptotic for
+the early component and a bound on the late contribution to the raw
+slow-arrival measurement are separate open implications.
+
+```text
+python -B experiments/live_slit_late_arrival.py early --box-scale 2
+python -B experiments/live_slit_late_arrival.py full --digits 60
+```

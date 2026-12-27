@@ -97,6 +97,12 @@ readout of its leading signal. The window misses the expected slower
 long-wave arrival at large depths. The live-aperture far-screen convergence
 gate remains open.
 
+[The retarded source split](LeanYoungInterferenceDerivation/SlitRetardedSource.lean)
+separates the actual matched reading into the propagated early and late drives.
+The early contribution keeps the exact Young angular factor at every depth
+and layer. Its local screen profile approaches the fringe prediction in the
+finite diagnostic. The raw screen reading includes the late drive too.
+
 ## Verify
 
 Run `python verify.py` with the pinned Lean toolchain in a standalone

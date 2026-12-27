@@ -28,22 +28,25 @@ def area (q : Cell K) : K := q.clock*q.matterSide-q.signal*q.matter
 
 def spring (a b c : K) : K := 6*(2*b-a-c)
 
-/-- Centered step on a profile along one Cartesian axis. The coefficient of
-the planar spring is identified from the 18 exact neighbors below. -/
-def advanceCell (h : K) (old left now right : Cell K) : Cell K :=
+def advanceLoaded (h : K) (old now : Cell K) (g clockLoad signalLoad : K) : Cell K :=
   let p := now.matter
   let b := now.matterSide
   let c := now.clock
   let v := now.signal
-  let g := spring (area left) (area now) (area right)
   let m := p^2+b^2
   let r := c^2+v^2
   let k := m+3*(r-361)^5/19^8
   let σ := m+r
   ⟨2*p-old.matter-h^2*(σ*p-2*v*g/361),
     2*b-old.matterSide-h^2*(σ*b+2*c*g/361),
-    2*c-old.clock-h^2*(k*c+2*spring left.clock c right.clock+2*b*g/361),
-    2*v-old.signal-h^2*(k*v+2*spring left.signal v right.signal-2*p*g/361)⟩
+    2*c-old.clock-h^2*(k*c+2*clockLoad+2*b*g/361),
+    2*v-old.signal-h^2*(k*v+2*signalLoad-2*p*g/361)⟩
+
+/-- Centered step on a profile along one Cartesian axis. The coefficient of
+the planar spring is identified from the 18 exact neighbors below. -/
+def advanceCell (h : K) (old left now right : Cell K) : Cell K :=
+  advanceLoaded h old now (spring (area left) (area now) (area right))
+    (spring left.clock now.clock right.clock) (spring left.signal now.signal right.signal)
 
 def exactHistory (h : K) (old now : ℤ → Cell K) : ℕ → ℤ → Cell K
   | 0 => old
@@ -85,7 +88,7 @@ def widen (q : Cell ℚ) : Cell ℝ :=
 theorem advance_widen (h : ℚ) (a b c d : Cell ℚ) :
     widen (advanceCell h a b c d) = advanceCell (h : ℝ)
       (widen a) (widen b) (widen c) (widen d) := by
-  simp [advanceCell, widen, area, spring]
+  simp [advanceCell, advanceLoaded, widen, area, spring]
 
 theorem launch_widen (wall t : Bool) (z : ℤ) :
     widen (launchLayer wall t z) = launchLayer wall t z := by
@@ -156,12 +159,12 @@ theorem native_step (h : ℝ) (u v : ℤ → Cell ℝ) :
   · funext x j
     rw [advance, gradP, hg]
     fin_cases j <;>
-      simp [planar, advanceCell, matterGradient, density, Fin.sum_univ_succ,
+      simp [planar, advanceCell, advanceLoaded, matterGradient, density, Fin.sum_univ_succ,
         c3Add, c3ScaleReal, adj, spring] <;> ring_nf <;> simp
   · funext x j
     rw [advance, gradC, hg, hp]
     fin_cases j <;>
-      simp [planar, advanceCell, regulatorGradient, density, Fin.sum_univ_succ,
+      simp [planar, advanceCell, advanceLoaded, regulatorGradient, density, Fin.sum_univ_succ,
         c3Add, c3ScaleReal, adj, spring] <;> ring_nf <;> simp
 
 theorem native_history (wall : Bool) (n : ℕ) :
