@@ -475,3 +475,133 @@ python -B experiments/live_slit_wall_comparison.py balanced
 python -B experiments/live_slit_wall_comparison.py balanced --setup bulk
 python -B experiments/live_slit_wall_comparison.py balanced --launch original
 ```
+
+
+## Direct screen with a layered live wall
+
+The previous balanced wall stayed quiet in the dark, but its single
+material plane was too transparent. The follow-up keeps both native
+fields live. It changes the prepared wall thickness and tests whether
+spacing material planes gives better rejection than filling every cube.
+The apertures remain two aligned channels of width 11, separated by
+24 cubes. The same upstream carrier is launched once in each shot.
+The closed, left-open, and right-open preparations supply diagnostic
+and normalization controls. The two-open intensity is read directly
+before any sealed-shot subtraction.
+
+This finite-grid gate requires bounded material, a measurable carrier
+at each opening, sealed tone amplitude below 10% of the two-open norm
+on the far screen, and a direct profile RMS below 0.20 at depth 100.
+The central normalized intensity must be in [1.7, 2.3] and the first
+predicted dark point at or below 0.15. Check the full profile and the
+measured minimum as well as those two intensities. Repeat the best
+preparation with a finer time step and more boundary clearance.
+Off-axis differences and multiple depths are retained. This is a
+coordinate-screen test with a carrier-frequency measurement, so it
+does not calibrate an internal ruler or take a physical continuum
+limit. The wave signal is the native transverse χ component. Young's
+curve is evaluated after the native evolution.
+
+The governing lock and specification have SHA-256
+`aa0c54a4adb7a4cc34732a7f4ed6f0c84dc24c1792cdfc629b66cb1da963bc76`
+and `57b5efb0c7a2121d3c7c0f8bdf1db5f8d5d82b0e47b166c90dded42c4a61cb33`.
+The update uses the complex Ψ and χ components, the local V3.7
+matter and flat χ-density well forces, the reciprocal exterior-area
+force, and twice the projected C19 difference as the χ spring. All
+four shots use the same centered update and the constants of the
+[canonical action](../../../docs/LFM_CURRENT_FRAMEWORK_V40_5.md).
+The only preparation changes are the matter support and magnitude,
+the resulting spring-balanced axial χ profile, and the matter phase
+at its corresponding discrete on-site rate. No field is reset during
+the flight. There is no imposed outgoing wave or screen feedback.
+
+
+### Sealed-wall screening
+
+The transversely uniform precursor screened 43 sealed preparations under
+the full live update. The reference was a matter-free run at each
+candidate's actual detector position and arrival window. The tone
+column is the ratio of carrier amplitudes. The squared-signal column
+integrates the measured transverse signal squared in a broader window.
+That column is a signal diagnostic and is not an energy flux.
+
+| Matter amplitude | Occupied plane offsets | Carrier amplitude vs. open | Squared-signal integral vs. open |
+| ---: | --- | ---: | ---: |
+| 22 | 0 | 40.86% | 16.30% |
+| 22 | 0, 1, 2 | 23.59% | 5.96% |
+| 22 | 0, 4, 8 | 4.00% | 2.25% |
+| 22 | 0, 5, 10 | 1.78% | 0.67% |
+| 27 | 0, 4, 8 | 0.66% | 0.38% |
+| 27 | 0, 5, 10, 15, 20 | 0.052% | 0.024% |
+
+Thickening the solid alone did not reduce transmission consistently.
+The best layers were separated by about half the nine-cube wavelength.
+That spacing is consistent with reinforcing partial reflections and
+destructive forward transmission. The survey selects geometry by its
+measured rejection before adding the apertures. It does not measure a
+reflection phase or imply broadband opacity.
+
+### Live two-slit readout
+
+Each preparation was measured at depths 40, 70, and 100 beyond its
+last occupied plane. These results are at depth 100, at time step 1/64
+on the 358×224 invariant sheet. The powers use the two-open run itself,
+divided by the sum of the two independently measured single-opening
+powers. The direct profile error uses only a mask from the direct
+single-opening powers and needs no sealed-shot record. The last two
+columns use the full tone vectors. The independent Young comparator
+put the first dark point 19 cubes off center.
+
+| Matter amplitude | Plane offsets | Direct center | Direct dark at 19 | Measured first minimum offset | Direct profile RMS | Sealed/both tone norm | Direct field addition defect |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 27 | 0, 4, 8 | 2.045 | 0.028 | 20 | 0.125 | 1.22% | 2.69% |
+| 22 | 0, 5, 10 | 1.957 | 0.044 | 19 | 0.106 | 2.95% | 4.05% |
+| 27 | 0, 5, 10, 15, 20 | 1.992 | 0.029 | 19 | 0.161 | 0.27% | 7.52% |
+
+All three preparations met the finite direct-screen thresholds. The
+five-plane wall transmitted the least through the sealed material.
+The three-plane preparation at matter amplitude 22 gives the best
+overall profile of these three while retaining the previous one-plane
+wall's matter amplitude. Its profile error improved from 0.437 at
+depth 40 to 0.188 at depth 70 and 0.106 at depth 100. Suppressing
+leakage further was not sufficient to improve the entire measured
+fringe curve. The experiment shows that the exact live preparation
+can produce a direct Young-like carrier fringe pattern from one
+incoming wave and two openings.
+
+
+Halving the step to 1/128 and extending the longitudinal box from
+358 to 390 cubes confirmed the three-plane preparation at matter
+amplitude 27. The direct center was 2.04496, the intensity at the
+predicted dark position was 0.02777, and the direct profile RMS was
+0.12457. The raw power at the predicted dark position was 1.14%
+of the two-open central peak power, without any single-opening
+normalization. The raw power profile was mirror-symmetric to a
+relative norm residual of 3.81e-14. The maximum final axial χ change
+was 0.0468 across the shots, providing a direct check that the wall
+was allowed to respond.
+
+The same refinement confirmed the original-loading preparation
+(amplitude 22, offsets 0, 5, 10). Its direct center and dark values
+were 1.95717 and 0.04413, the first measured minimum stayed at 19,
+the direct profile RMS was 0.10610, and the sealed/both norm was
+2.94%. At the predicted dark location the two-open run alone had
+1.77% of its central peak power. The maximum final axial χ change
+was 9.85e-5 and the maximum change in matter magnitude was 6.05e-5.
+The numerical result passes under both tested step sizes and boxes.
+The existing Lean theorems give finite-history transfer and
+intensity error identities for their original wall preparations.
+The layered preparation's direct screen data here are numerical.
+
+Run the sealed survey and the direct screen with the existing Python
+environment. The full-screen runs also used an independently written
+compiled evaluation of the same force, tested against successive
+NumPy steps before launch.
+
+```text
+python -B experiments/live_slit_opacity_survey.py
+python -B experiments/live_slit_wall_comparison.py balanced --matter 27 --planes 0 4 8 --axial-pad 112
+python -B experiments/live_slit_wall_comparison.py balanced --matter 22 --planes 0 5 10 --axial-pad 112
+python -B experiments/live_slit_wall_comparison.py balanced --matter 27 --planes 0 5 10 15 20 --axial-pad 112
+python -B experiments/live_slit_wall_comparison.py balanced --matter 22 --planes 0 5 10 --step 0.0078125 --axial-pad 144 --depths 100 --profile
+```
