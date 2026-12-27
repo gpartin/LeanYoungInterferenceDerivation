@@ -103,6 +103,12 @@ The early contribution keeps the exact Young angular factor at every depth
 and layer. Its local screen profile approaches the fringe prediction in the
 finite diagnostic. The raw screen reading includes the late drive too.
 
+[The late force attribution](LeanYoungInterferenceDerivation/SlitLateForces.lean)
+keeps the restoring, matter and reciprocal area responses separate in the
+actual detector record. [The escape proof](LeanYoungInterferenceDerivation/SlitRunaway.lean)
+rules out a uniform density cap for the original discrete history.
+The direct slow-arrival detector has yet to resolve Young fringes.
+
 ## Verify
 
 Run `python verify.py` with the pinned Lean toolchain in a standalone

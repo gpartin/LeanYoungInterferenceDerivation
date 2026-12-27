@@ -87,20 +87,33 @@ private theorem preserves_axial (h : ℝ) (p q : Field) (hp : axialOnly p) (hq :
   · simp [next, advance, gradP, matterGradient, c3Add, c3ScaleReal, hG, hadj, hp₀, hp₁]
   · simp [next, advance, gradC, regulatorGradient, c3Add, c3ScaleReal, hG, hadj, hc₀, hc₁, hH]
 
+private theorem unlit_axial (openPort : Port → Bool) (n : ℕ) :
+    axialOnly (evolve (1/16) (withoutLaunch (initial openPort false))
+      (withoutLaunch (initial openPort true)) n) := by
+  induction n using Nat.twoStepInduction with
+  | zero => exact remove_incident_axial _ _
+  | one => exact remove_incident_axial _ _
+  | more m h₀ h₁ =>
+    rw [evolve]
+    exact preserves_axial _ _ _ h₀ h₁
+
 /-- The wall can evolve in both axial fields, but it produces no transverse
 signal anywhere when the incident launch is omitted. -/
 theorem dark_without_incident (openPort : Port → Bool) (n : ℕ) (x : CubicSite) :
     (evolve (1/16) (withoutLaunch (initial openPort false))
-      (withoutLaunch (initial openPort true)) n).chi x 1 = 0 := by
-  have hall (m : ℕ) : axialOnly (evolve (1/16) (withoutLaunch (initial openPort false))
-      (withoutLaunch (initial openPort true)) m) := by
-    induction m using Nat.twoStepInduction with
-    | zero => exact remove_incident_axial _ _
-    | one => exact remove_incident_axial _ _
-    | more m h₀ h₁ =>
-      rw [evolve]
-      exact preserves_axial _ _ _ h₀ h₁
-  exact (hall n x 1 (by decide)).2
+      (withoutLaunch (initial openPort true)) n).chi x 1 = 0 :=
+  (unlit_axial openPort n x 1 (by decide)).2
+
+/-- The reciprocal area channel is identically zero in the matched dark
+wall history. Any material escape there occurs in the axial dynamics. -/
+theorem unlit_area_zero (openPort : Port → Bool) (n : ℕ) :
+    W (evolve (1/16) (withoutLaunch (initial openPort false))
+      (withoutLaunch (initial openPort true)) n) = 0 := by
+  funext x j
+  obtain ⟨hp₁,hc₁⟩ := unlit_axial openPort n x 1 (by decide)
+  obtain ⟨hp₂,hc₂⟩ := unlit_axial openPort n x 2 (by decide)
+  fin_cases j <;> simp only [W, wedge, hp₁, hc₁, hp₂, hc₂,
+    mul_zero, zero_mul, sub_zero, Pi.zero_apply] <;> rfl
 
 private theorem wall_local (openPort : Port → Bool) (s : Port) (y z : ℤ)
     (x : CubicSite) (hx : Causality.within (detector s y z) x 5) :

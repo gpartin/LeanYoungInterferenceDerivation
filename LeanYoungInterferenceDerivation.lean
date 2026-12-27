@@ -7,3 +7,5 @@ import LeanYoungInterferenceDerivation.LiveSlits
 import LeanYoungInterferenceDerivation.SlitScreenTransfer
 import LeanYoungInterferenceDerivation.SlitScreenGate
 import LeanYoungInterferenceDerivation.SlitLateArrival
+import LeanYoungInterferenceDerivation.SlitLateForces
+import LeanYoungInterferenceDerivation.SlitRunaway

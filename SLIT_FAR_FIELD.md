@@ -259,3 +259,104 @@ slow-arrival measurement are separate open implications.
 python -B experiments/live_slit_late_arrival.py early --box-scale 2
 python -B experiments/live_slit_late_arrival.py full --digits 60
 ```
+
+## Late force attribution and direct detector test
+
+The requested finish line is Young fringes in the direct, matched
+far-screen record of `LiveSlits.encounter` at the original step.
+The comparison keeps the actual cuts, all live terms and the one
+incoming launch. A source-removal readout serves as a diagnostic only.
+
+At `0da00c4`, `SlitSheet.history_is_native` supplies the exact occupied
+two-coordinate history. `SlitRetardedSource.exact_reconstruction` and
+`SlitLateArrival.exact_screen_intensity_error` reduce a raw screen
+comparison to a bound on the late drive. `SlitScreenGate.lit_wall_escape`
+gives the actual high-amplitude seed. C19Core remains pinned at
+`c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`.
+
+The closest separate provider is `LightDeflection.Escape.accelerate` and
+`escape` at LeanLensingDerivation `7b213f2d4e3aaf507a9cb123dd58d34780deb53b`.
+It uses step 1/19 and a compact populated two-site release against a
+different background. Its weighted area-link estimate supplies the
+method for the new screen obstruction. Its constants and finite-peak
+argument cannot be imported as results for the extended slit sheet.
+The local proof uses the actual step 1/16 and the real C19 sheet, where
+the projected bond weights sum to 20. The optical reflection and
+paired-load cancellation work in that repository similarly uses
+different prepared probes.
+
+The plan is to bind each force to the exact late measured response,
+prove or falsify persistent escape from the certified seed, and test
+whether frequency selection, symmetry, or removing the area response
+alone can give the direct slow-arrival fringes. A bound on the fields
+over their full spacetime support and a bound on one time-filtered
+detector are distinct claims.
+
+### What generates the late signal
+
+The exact sheet force separates local restoring, local matter density,
+reciprocal area, and direct spring contributions. The first three act
+as sources in the matched transverse equation with the direct spring
+in its retarded propagator. `exact_screen_forces` propagates all three
+late source differences from the unchanged lit histories. The
+area-removed diagnostic keeps both of the other late responses.
+
+The edge checks at baseline −18 and depth 2 give the following
+base-ten logarithms of the absolute forces on the open shot.
+
+| Current layer | Restoring well | Matter density | Reciprocal area | Direct spring |
+| ---: | ---: | ---: | ---: | ---: |
+| 9 | 24.86 | 10.11 | 50.95 | 40.33 |
+| 10 | 543.78 | 147.79 | 573.69 | 437.61 |
+| 11 | 6289.25 | 1718.58 | 6341.37 | 4807.65 |
+
+The area term transfers a large disturbance through the aperture edge.
+The local well is already very large after that disturbance arrives.
+Keeping the original trajectory and removing only its late area
+response from the reading reduced the layer-10 logarithmic amplitude
+from 48.54 to 37.92. At the depth-6 slow-arrival checkpoint both readings
+had logarithmic amplitude about 5.13e18. The high-dynamic-range
+implementation reproduced the signs and reported orders of magnitude
+of the prior arbitrary-exponent checkpoints at depths 2, 4 and 6.
+
+Lean proves that the unilluminated wall has zero reciprocal area on
+every layer. Its solid patch still reaches the previously certified
+large χ value. In the lit sheet, the projection estimates bound how
+much the reciprocal area and direct spring terms can oppose large
+local restoring forces. A field density above half of any proposed
+cap of at least 10000 forces a violation of that cap on the next update.
+The certified wall patch supplies the large-field seed. The original
+lit trajectory therefore admits no uniform field-density cap over
+all sites and layers. This argument concerns the exact fixed-step
+discrete update.
+
+The detector also has two exact cancellation limits for this geometry.
+A mirror subtraction erases the entire even screen record.
+The other transverse component vanishes identically, so a fixed
+linear polarization analyzer only rescales the measured component.
+
+### Direct slow-arrival screen test
+
+The five-sample tone used the same axial wavelength selection as the
+early-source test. The screen was sampled on axis, near the predicted
+first dark fringe and at another off-axis location. All live shots
+used the original step, launch and wall. The area-removed column is a
+readout of the exact source decomposition applied to those trajectories.
+
+| Depth in cubes | On-axis center layer | Log10 raw amplitude | Log10 amplitude with late area response removed |
+| ---: | ---: | ---: | ---: |
+| 12 | 60 | 7.63e48 | 7.63e48 |
+| 20 | 99 | 8.03e83 | 8.03e83 |
+| 28 | 138 | 8.46e118 | 8.46e118 |
+
+At all nine sampled screen positions the normalized ratio of the
+two-open intensity to the single-opening controls was unresolved
+at floating-point precision. The data give evidence of overwhelming
+late contamination and cannot resolve a Young profile in the direct
+record. The exact field escape theorem also concerns the full history
+rather than the value of any one matched time-filtered detector.
+
+```text
+python -B experiments/live_slit_runaway.py --edge-check
+python -B experiments/live_slit_runaway.py --depths 12 20 28 --area-readout
+```

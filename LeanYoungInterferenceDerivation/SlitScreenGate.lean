@@ -15,23 +15,30 @@ open LeanEinstein.V37Substrate (c19Coord)
 open Stage1Native.SharedAction
 open LeanEinstein.Stage1.InfiniteDynamics
 
+/-- A site whose initial dependency box misses both openings has the same
+initial layers there as the uncut planar wall. -/
+theorem solid_patch_initial (g : Port → Bool) (t : Bool) (x : CubicSite) (n : ℕ)
+    (hl : (5:ℤ)+(n:ℤ) < |x 0-Port.center .left|)
+    (hr : (5:ℤ)+(n:ℤ) < |x 0-Port.center .right|) :
+    Causality.sameBox x n (initial g t) (planar (launchLayer true t)) := by
+  intro u hu
+  have hd := hu 0
+  have far (s : Port) (hs : (5:ℤ)+(n:ℤ) < |x 0-s.center|) :
+      ¬|u 0-s.center| ≤ 5 := by
+    intro he
+    have hh := abs_add_le (x 0-u 0) (u 0-s.center)
+    rw [show x 0-u 0+(u 0-s.center) = x 0-s.center by ring, abs_sub_comm (x 0) (u 0)] at hh
+    omega
+  have hw : wallAt g u = true := by simp [wallAt, far .left hl, far .right hr]
+  constructor <;> simp [initial, planar, hw, launchLayer]
+
 /-- The same two-slit history contains an exactly planar solid patch
 where the material preparation lies outside the causal reach of both cuts. -/
 theorem lit_wall_escape (g : Port → Bool) (x : CubicSite) (hz : x 2 = 1)
     (hl : (17 : ℤ) < |x 0-Port.center .left|)
     (hr : (17 : ℤ) < |x 0-Port.center .right|) :
     (10^32 : ℝ) < ((encounter g 12).chi x 0).re := by
-  have agree (t : Bool) : Causality.sameBox x 12 (initial g t) (planar (launchLayer true t)) := by
-    intro u hu
-    have hd := hu 0
-    have far (s : Port) (hs : (17 : ℤ) < |x 0-s.center|) :
-        ¬|u 0-s.center| ≤ 5 := by
-      intro he
-      have hh := abs_add_le (x 0-u 0) (u 0-s.center)
-      rw [show x 0-u 0+(u 0-s.center) = x 0-s.center by ring, abs_sub_comm (x 0) (u 0)] at hh
-      omega
-    have hw : wallAt g u = true := by simp [wallAt, far .left hl, far .right hr]
-    constructor <;> simp [initial, planar, hw, launchLayer]
+  have agree (t : Bool) := solid_patch_initial g t x 12 hl hr
   have hh := (Causality.causal_box (1/16) _ _ _ _ 12 x (agree false) (agree true)).2
   have hclock : ((encounter g 12).chi x 0).re = (pulseHistory true 12 1 : Cell ℝ).clock := by
     rw [native_history] at hh
