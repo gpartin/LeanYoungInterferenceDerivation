@@ -22,19 +22,19 @@ def c19_difference(field):
     return result
 
 
-def step(previous, current, time_step):
+def step(previous, current, time_step, *, difference=c19_difference):
     """Exact V3.7 update formula evaluated in floating-point arithmetic."""
     p, q, u, v = current
     matter_density = np.abs(p) ** 2 + np.abs(q) ** 2
     chi_density = np.abs(u) ** 2 + np.abs(v) ** 2
-    area_difference = c19_difference(u * q - v * p)
+    area_difference = difference(u * q - v * p)
     matter_factor = matter_density + chi_density
     chi_factor = matter_density + 3 * (chi_density - 361) ** 5 / 19**8
     gradient = np.stack((
         matter_factor * p - 2 * v.conj() * area_difference / 361,
         matter_factor * q + 2 * u.conj() * area_difference / 361,
-        chi_factor * u + 2 * c19_difference(u) + 2 * q.conj() * area_difference / 361,
-        chi_factor * v + 2 * c19_difference(v) - 2 * p.conj() * area_difference / 361,
+        chi_factor * u + 2 * difference(u) + 2 * q.conj() * area_difference / 361,
+        chi_factor * v + 2 * difference(v) - 2 * p.conj() * area_difference / 361,
     ))
     return 2 * current - previous - time_step**2 * gradient
 

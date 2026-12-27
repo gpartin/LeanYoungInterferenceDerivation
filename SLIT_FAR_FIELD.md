@@ -360,3 +360,118 @@ rather than the value of any one matched time-filtered detector.
 python -B experiments/live_slit_runaway.py --edge-check
 python -B experiments/live_slit_runaway.py --depths 12 20 28 --area-readout
 ```
+
+## Matched comparison of the three wall treatments
+
+This coordinate-screen test uses the same projected 3D C19 stencil,
+a one-plane barrier, two cuts of width 11 with centers 24 cubes apart,
+and one incoming packet. The matched primary input is a compact
+narrow-band transverse packet at wavelength 9 and amplitude 0.05.
+Its initial support is entirely upstream. The original unit
+single-plane pulse is a separate launch control. The screens are
+40, 70, and 100 cubes past the wall, with a common finite time-window
+detector scheduled using the C19 group velocity.
+
+- The frozen control holds the material Ψ components and the axial χ
+  background, while the transverse χ field evolves everywhere with
+  its native force evaluated on that background. This is a
+  prescribed-background experiment.
+- The refined live case retains the original axial wall values and
+  material rates. Both fields evolve, and changing the step rescales
+  the previous layer to preserve the material rate. Its primary
+  matched packet is the same as in the frozen and balanced runs.
+- The balanced live case starts from the same material support and
+  matter magnitude 22. The static axial χ solve includes the exact
+  weighted neighbor spring through each slit edge. The matter phase
+  at each site takes its corresponding discrete rotation rate. The
+  preparation is evaluated with the complete live two-field update.
+  A bulk-only balance is a comparison for the effect of the edge
+  force.
+
+Both the direct two-open record and the solid-wall-subtracted record
+are evaluated against the corresponding single-opening measurements.
+The reported intensity is divided by the sum of the single-opening
+powers. The Young comparator uses the C19 carrier direction and has
+an ideal bright-center value 2. The comparison uses lattice
+coordinates and simulator time. Long-time stability, a fixed-physical-
+scale limit, and observer-based calibration remain separate tests.
+
+### Screen results and root cause
+
+The numbers below are measured from the direct screen. An ideal center
+has intensity 2 and the first dark fringe is near 0. RMS is the
+intensity-profile error against the Young comparator.
+
+| Wall | Step | Screen depth | Center | First dark | Profile RMS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frozen | 1/64 | 40 | 2.052 | 0.254 | 0.368 |
+| Frozen | 1/64 | 70 | 1.972 | 0.107 | 0.197 |
+| Frozen | 1/64 | 100 | 1.933 | 0.074 | 0.094 |
+| Frozen, larger box | 1/128 | 100 | 1.925 | 0.068 | 0.084 |
+| Original live | 1/256 | 100 | 13.180 | 0.002 | 2.735 |
+| Original live | 1/512 | 40 | 0.769 | 0.449 | 1.033 |
+| Original live | 1/512 | 70 | 13.068 | 0.835 | 2.102 |
+| Original live | 1/512 | 100 | 3.090 | 1.029 | 1.235 |
+| Edge-balanced live | 1/64 | 40 | 0.992 | 0.549 | 0.586 |
+| Edge-balanced live | 1/64 | 70 | 0.961 | 0.487 | 0.719 |
+| Edge-balanced live | 1/64 | 100 | 0.922 | 0.471 | 0.828 |
+
+The original live run at step 1/128 exceeded the field threshold at
+time 3.859375, before the first screen. At steps 1/256 and 1/512 it
+stayed bounded through the 100-cube readout. At 1/256 an alternate
+implementation of the same stencil gave center 2.368 and dark 0.006,
+while the full-profile error was still 1.084. The two implementations
+agreed in short-step checks. Their late point measurements were
+sensitive to floating-point evaluation order, and both had large
+profile errors. The 1/512 rows use that alternate stencil. At 100
+cubes the sealed-subtracted profile still had error 0.711 and the
+field addition defect was 0.714. In a separate
+transversely uniform sealed-wall check, steps 1/256, 1/512 and 1/1024
+stayed bounded through time 51.73. The original wall's runaway depends
+on both step size and preparation. Its failure as a clean optical
+barrier is visible even on histories without runaway.
+
+The edge-balanced wall stayed bounded through time 51.734375. Its
+maximum starting dark χ force residual was 1.66e-11. At the far screen
+its sealed-wall amplitude norm was 66.5% of the two-open norm. After
+subtracting the sealed shot and renormalizing by the corresponding
+single-slit controls, the bright/dark values were 2.000/0.045, the
+profile error was 0.092 and the field addition defect was 0.0036.
+A bulk-only preparation had comparable leakage, a 0.104 subtracted
+profile error and a 0.0098 field addition defect. Solving the edge
+balance improves separation and keeps the dark wall quiet, while most
+of the leakage remains. Repeating the balanced run with the original
+unit-amplitude single-plane launch preserved the same distinction. At
+100 cubes its direct values were 0.926 and 0.465. With subtraction they
+were 2.010 and 0.041. The wall stayed bounded through that readout.
+
+The exact update explains why balancing changes optical behavior. On
+the axial preparation the local small-transverse-χ force coefficient
+is the matter density plus the radial well factor. It is 475.78 on
+the frozen material and 25.01–34.16 on the balanced plane. In the
+latter, the static χ equation forces the same coefficient to equal
+minus twice the positive lattice difference of axial χ, divided by
+the local χ. In a sealed-wall check, extending the longitudinal box
+from 246 to 374 sites changed the balanced 100-cube on-axis tone only
+from 0.04149 to 0.04183. The frozen tone in the larger box was 0.00310.
+This control distinguishes transmission through the live material
+from a periodic return around the box. The area and spring terms
+also contribute to transmission. The local coefficient identifies the
+lost restoring contrast, and the measured tone quantifies leakage.
+
+This experiment yields a direct-screen Young benchmark on the frozen
+wall, and an isolated coherent slit contribution on the balanced
+live wall. An optically opaque, freely evolving wall is the remaining
+requirement for a comparable direct live result. The numbers are
+finite-box numerical evidence on the invariant C19 sheet.
+
+```text
+python -B experiments/live_slit_wall_comparison.py frozen
+python -B experiments/live_slit_wall_comparison.py frozen --step 0.0078125 --pad 16
+python -B experiments/live_slit_wall_comparison.py refined --step 0.0078125
+python -B experiments/live_slit_wall_comparison.py refined --step 0.00390625
+python -B experiments/live_slit_wall_comparison.py refined --step 0.001953125
+python -B experiments/live_slit_wall_comparison.py balanced
+python -B experiments/live_slit_wall_comparison.py balanced --setup bulk
+python -B experiments/live_slit_wall_comparison.py balanced --launch original
+```
