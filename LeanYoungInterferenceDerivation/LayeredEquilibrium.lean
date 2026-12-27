@@ -11,7 +11,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-! # An exact periodic dark preparation for the layered wall -/
 namespace YoungInterference.LayeredWall
 
-open SlitSheet Set
+open SlitSheet SlitPlanar Set
 
 noncomputable section
 
@@ -155,6 +155,164 @@ theorem equilibrium_dark (l r : Bool) (t : ℕ) :
     linarith
   nlinarith [mul_nonneg (sub_nonneg.mpr ho) (show 0 ≤ 1 + rotationReal (matterAt l r x)
     (equilibrium l r x) by linarith)]
+
+/-- Signed axial force residual in the scalar dark preparation. -/
+def axialResidual (l r : Bool) (f : Point → ℝ) (x : Point) : ℝ :=
+  (matterAt l r x ^ 2 + 3*((f x)^2-361)^5/19^8)*(f x) + 2*bondLoad f x
+
+private def onsiteForce (p x : ℝ) : ℝ := (p^2 + 3*(x^2-361)^5/19^8)*x
+
+private theorem onsite_strict (p : ℝ) : StrictMonoOn (onsiteForce p) (Set.Icc 7 19) := by
+  apply strictMonoOn_of_deriv_pos (convex_Icc 7 19) (by unfold onsiteForce; fun_prop)
+  intro x hx
+  have hx' : x ∈ Set.Ioo (7 : ℝ) 19 := by simpa [interior_Icc] using hx
+  have h49 : 49 ≤ x^2 := by
+    have hprod := mul_nonneg (sub_nonneg.mpr hx'.1.le) (show 0 ≤ x+7 by linarith [hx'.1])
+    nlinarith
+  have h361 : x^2 < 361 := by
+    have hprod := mul_pos (sub_pos.mpr hx'.2) (show 0 < 19+x by linarith [hx'.1])
+    nlinarith
+  have hs : HasDerivAt (fun y : ℝ => y^2 - 361) (2*x) x := by
+    convert ((hasDerivAt_id x).pow 2).sub_const 361 using 1 <;> simp
+  have hw := (((hs.pow 5).const_mul 3).div_const (19^8)).const_add (p^2)
+  have hd : HasDerivAt (onsiteForce p)
+      (p^2 + 3*(x^2-361)^4*(11*x^2-361)/19^8) x := by
+    convert hw.mul (hasDerivAt_id x) using 1
+    · funext y
+      simp [onsiteForce, Pi.mul_apply, Pi.pow_apply]
+    · simp [Pi.pow_apply]
+      ring
+  rw [hd.deriv]
+  have ha : 0 < (x^2-361)^4 := by
+    rw [show (x^2-361)^4 = (361-x^2)^4 by ring]
+    exact pow_pos (sub_pos.mpr h361) _
+  have hb : 0 < 11*x^2-361 := by linarith
+  positivity
+
+/-- Preferred representatives for the physical 224-by-390 sheet. -/
+abbrev representative (x : Point) : Point := wrap x
+
+theorem equilibrium_representative (l r : Bool) (x : Point) :
+    equilibrium l r (representative x) = equilibrium l r x := by
+  have he : wrap (representative x) = wrap x := by simp [representative, wrap, depth]
+  unfold equilibrium
+  rw [he]
+
+private abbrev SheetIndex := Fin 224 × Fin 390
+
+private def sheetIndex (x : Point) : SheetIndex :=
+  (⟨(x.1 % 224).toNat, by omega⟩, ⟨(x.2 % 390).toNat, by omega⟩)
+
+private def indexPoint (i : SheetIndex) : Point := ((i.1.val : ℤ), (i.2.val : ℤ))
+
+private theorem index_representative (x : Point) : indexPoint (sheetIndex x) = representative x := by
+  change (((x.1 % 224).toNat : ℤ), ((x.2 % 390).toNat : ℤ)) = (x.1 % 224, x.2 % 390)
+  simp [Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num : (224:ℤ) ≠ 0)),
+    Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num : (390:ℤ) ≠ 0))]
+
+private theorem finite_maximizer {I : Type} [Fintype I] [Nonempty I] (f : I → ℝ) :
+    ∃ i, ∀ j, f j ≤ f i := by
+  classical
+  obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ f Finset.univ_nonempty
+  exact ⟨i, fun j => hi j (Finset.mem_univ j)⟩
+
+private theorem nonneg_bond_of_max (f : Point → ℝ) (x : Point) (hm : ∀ y, f y ≤ f x) :
+    0 ≤ bondLoad f x := by
+  unfold bondLoad
+  linarith only [hm (move x (-1) 0), hm (move x 1 0), hm (move x 0 (-1)), hm (move x 0 1),
+    hm (move x (-1) (-1)), hm (move x (-1) 1), hm (move x 1 (-1)), hm (move x 1 1)]
+
+private theorem bond_sub (a b : Point → ℝ) (x : Point) :
+    bondLoad (fun y => a y-b y) x = bondLoad a x-bondLoad b x := by
+  unfold bondLoad
+  ring
+
+/-- The frozen scalar equation used to prepare the live dark wall has a
+comparison principle on its exact finite periodic sheet. -/
+theorem axial_comparison (l r : Bool) (a b : Point → ℝ)
+    (hap : ∀ x, a (representative x) = a x) (hbp : ∀ x, b (representative x) = b x)
+    (har : ∀ x, a x ∈ Set.Icc 7 19) (hbr : ∀ x, b x ∈ Set.Icc 7 19)
+    (hle : ∀ x, axialResidual l r a x ≤ axialResidual l r b x) :
+    ∀ x, a x ≤ b x := by
+  classical
+  intro x
+  by_contra! hx
+  let gap : Point → ℝ := fun y => a y-b y
+  obtain ⟨i, hz⟩ := finite_maximizer (gap ∘ indexPoint)
+  let z : Point := indexPoint i
+  have hall (q : Point) : gap q ≤ gap z := by
+    have hm := hz (sheetIndex q)
+    simpa only [Function.comp_apply, index_representative, gap, hap, hbp, z] using hm
+  have hstrict : b z < a z := by
+    have hm := hall x
+    change a x-b x ≤ a z-b z at hm
+    linarith
+  have hlocal := onsite_strict (matterAt l r z) (hbr z) (har z) hstrict
+  have hb := nonneg_bond_of_max gap z hall
+  change 0 ≤ bondLoad (fun y => a y-b y) z at hb
+  rw [bond_sub] at hb
+  have hforce := hle z
+  change onsiteForce _ _ + 2*bondLoad a z ≤ onsiteForce _ _ + 2*bondLoad b z at hforce
+  linarith
+
+theorem equilibrium_between_barriers (l r : Bool) (lo hi : Point → ℝ)
+    (hlp : ∀ x, lo (representative x) = lo x) (hhp : ∀ x, hi (representative x) = hi x)
+    (hlr : ∀ x, lo x ∈ Set.Icc 7 19) (hhr : ∀ x, hi x ∈ Set.Icc 7 19)
+    (hl : ∀ x, axialResidual l r lo x ≤ 0) (hh : ∀ x, 0 ≤ axialResidual l r hi x) :
+    ∀ x, lo x ≤ equilibrium l r x ∧ equilibrium l r x ≤ hi x := by
+  have he (x : Point) : axialResidual l r (equilibrium l r) x = 0 := equilibrium_balanced l r x
+  intro x
+  exact ⟨axial_comparison l r lo _ hlp (equilibrium_representative l r)
+      hlr (equilibrium_range l r) (fun z => (hl z).trans_eq (he z).symm) x,
+    axial_comparison l r _ hi (equilibrium_representative l r) hhp
+      (equilibrium_range l r) hhr (fun z => (he z).trans_le (hh z)) x⟩
+
+/-- Integer force-sign checks clear the positive denominator without
+truncating the twelfth-order well or the C19 spring. -/
+theorem axial_scaled_force (l r : Bool) (n : Point → ℝ) (x : Point) (s : ℝ) (hs : s ≠ 0) :
+    (19^8*s^11) * axialResidual l r (fun y => n y/s) x =
+      (matterAt l r x ^ 2*n x+2*bondLoad n x)*19^8*s^10 +
+        3*((n x)^2-361*s^2)^5*n x := by
+  unfold axialResidual bondLoad
+  field_simp
+  ring
+
+
+private theorem periodic_load (f : Point → ℂ)
+    (hp : ∀ x, f (representative x) = f x) (x : Point) :
+    bondLoad f (representative x) = bondLoad f x := by
+  have hm (a b : ℤ) : f (move (representative x) a b) = f (move x a b) := by
+    rw [← hp (move (representative x) a b), ← hp (move x a b)]
+    rw [show representative (move (representative x) a b) =
+      representative (move x a b) from wrap_move x a b]
+  simp only [bondLoad, hp x, hm]
+
+private theorem periodic_step (a b : Point → Cell ℂ)
+    (ha : ∀ x, a (representative x) = a x)
+    (hb : ∀ x, b (representative x) = b x) (x : Point) :
+    step h a b (representative x) = step h a b x := by
+  have hg := periodic_load (area ∘ b) (fun y => congrArg area (hb y)) x
+  have hc := periodic_load (Cell.clock ∘ b) (fun y => congrArg Cell.clock (hb y)) x
+  have hv := periodic_load (Cell.signal ∘ b) (fun y => congrArg Cell.signal (hb y)) x
+  simp only [step, ha x, hb x, hg, hc, hv]
+
+private theorem periodic_start (l r prior : Bool) (x : Point) :
+    start l r prior (equilibrium l r) (representative x) =
+      start l r prior (equilibrium l r) x := by
+  have hd : depth (representative x) = depth x := by simp [representative, wrap, depth]
+  simp only [start, equilibrium_representative, hd]
+  change _ = _
+  rw [show matterAt l r (representative x) = matterAt l r x from matter_wrap l r x]
+
+/-- The measured flight genuinely lives on the finite periodic sheet. -/
+theorem flight_representative (l r : Bool) (n : ℕ) (x : Point) :
+    flight l r (equilibrium l r) n (representative x) =
+      flight l r (equilibrium l r) n x := by
+  induction n using Nat.twoStepInduction generalizing x with
+  | zero => exact periodic_start l r true x
+  | one => exact periodic_start l r false x
+  | more n ih₀ ih₁ =>
+    exact periodic_step _ _ ih₀ ih₁ x
 
 end
 end YoungInterference.LayeredWall

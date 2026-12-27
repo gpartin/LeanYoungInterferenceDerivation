@@ -694,3 +694,120 @@ the numerical amplitudes were about 0.06894, 0.01100, 0.00918,
 and 0.00974. Those numbers motivate the targets. They are not used
 as facts in Lean. A separate error budget compares the actual
 two-open and single-open histories with Young's angular law.
+
+## Full-flight certificate repair
+
+Preflight target is the unchanged 390×224 periodic sheet at step 1/128,
+matter amplitude 22 on planes 60, 65 and 70 with the two prepared cuts,
+and a single upstream amplitude-1/20 wavelength-nine packet. Use all
+7,015 updates and its own complex receiver at depth 170. The raw minimum
+and profile gates cannot use a sealed history, an inserted outgoing
+wave, a modified force, or an assumed screen budget.
+
+Owner pin for discovery is 80c7cf0. C19Core remains
+c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7. The existing
+`equilibrium_balanced` selects the positive periodic axial root, while
+`screen_enclosure` transfers sample errors once supplied.
+`Centered.energy_step` uses a fixed symmetric operator, and
+`changing_reference_energy` shows why the illuminated problem needs
+one additional varying-operator term. The cached local equivalents
+from LeanDirac at 50fb939b16 concern the homogeneous linearized sector,
+so they cannot supply the full nonlinear error here. The workspace
+preflight and local lookup were attempted. Public refresh hit GitHub
+DNS failure. Public coverage remains incomplete.
+
+First bind the approximate initial wall to the exact equilibrium by
+comparison with rational lower and upper force barriers. Then replace
+the independent trajectory boxes with a backward receiver calculation.
+The certificate must include the forward defect, backward defect,
+and nonlinear error. A run using ordinary floating point can test
+the proposed budget and localize what still needs proof. It cannot
+by itself close the direct fringe gate.
+
+### Checked initial wall comparison
+
+`axial_comparison` takes the largest difference over the finite
+periodic tile. At that site the positive C19 difference cannot lower
+the residual, while the local axial force is strictly increasing
+through the interval [7,19]. This proves uniqueness among periodic
+roots in that interval and sandwiches the exact equilibrium between
+any proposed lower and upper force barriers. `axial_scaled_force`
+clears denominators using the same well and spring.
+`flight_representative` carries the two periods through the
+illuminated centered recurrence, including the reciprocal terms.
+
+An external exact-integer check evaluated every cell in the both-open
+and each single-open startup. The uniform dyadic barriers at scale
+2^44 have radius 2^-28. The repair proposes a spatial correction
+using the axial Jacobian and verifies the two resulting forces
+with exact integers at scale 2^51. Maximum radii were 8.738e-10
+for both-open and 8.615e-10 or less for both single-open roots.
+The sparse solve proposes the shape. Exact force signs decide
+acceptance. The finite integer evaluation is an external diagnostic,
+while the comparison and clearing-denominators theorems are checked
+in Lean.
+
+### Backward receiver error
+
+`raw_error_quadratures` expands the real and imaginary errors of
+the same unsubtracted weighted tone. `receiver_error_identity`
+then telescopes the centered recurrence in time. Its rhs consists
+of the correlated seed term, the forward computational defect,
+the backward computational defect, and the nonlinear force
+remainder. The recurrence remains exact V3.7. The backward
+calculation assigns weights to errors and never changes the
+physical flight or produces a different screen.
+
+The numerical diagnostic used all 7,015 updates for the native
+both-open history and the same receiver. The linearization passed
+an independent finite-difference test and a real adjoint-pairing
+symmetry test. Direct screen tone magnitudes and the larger
+quadrature's sum of absolute backward weights were
+
+| Offset | Raw magnitude | Sum of absolute weights |
+| ---: | ---: | ---: |
+| 0 | 0.06893964242 | 2.324452e7 |
+| 18 | 0.01099568973 | 2.362876e7 |
+| 19 | 0.00917956697 | 2.367687e7 |
+| 20 | 0.00973656934 | 2.372638e7 |
+
+The correlated sensitivity to the same initial χ radius perturbing
+the two starting layers was 0.01764 or less per quadrature.
+Independent position boxes discard this cancellation. The full
+reversible reconstruction returned to the starting layer within
+2.86e-10 in the largest component. The checkpoint replay tests
+this numerical reconstruction against stored forward frames. With
+checkpoints every 1,024 updates the final return error fell to
+1.87e-11, and the dark receiver's weight totals agreed within 2e-7
+in absolute value.
+
+An operation-level binary64 roundoff model for the observed field
+bounds gave 2.51e-14 per real coordinate per update. A separate
+336-coordinate test compared a native update directly against
+exact rational arithmetic and found a maximum defect of 6.64e-15.
+Combining the illustrative roundoff ceiling with the computed
+backward gains gives at most about 6.0e-7 per quadrature in the
+linear diagnostic. The dark tone's margin to 0.0093 is about
+1.20e-4 in amplitude. These calculations are not verified
+enclosures on the trajectory and the gains.
+
+Walking backward does not bound the forward nonlinear remainder.
+`well_density_remainder` bounds curvature in the native density
+well. `tube_from_green` proves that verified linear response
+bounds, plus the local nonlinear curvature and defect budgets,
+would keep the exact nonlinear trajectory in its tube by
+induction. The required full-sheet forward response bound and a
+rigorous check of the backward defect are still open. In a test
+of the occupied site's principal matter block, lab-frame
+stiffness changed by about 175 per layer, relative to a lower
+stiffness of about 541. Co-rotating the local block removed that
+fast variation, giving a constant recurrence, but left a
+neutral shear and does not bound the spatially coupled illuminated
+problem. The direct far-screen theorem remains open.
+
+```text
+python -B experiments/layered_wall_initial_enclosure.py
+python -B experiments/layered_wall_initial_enclosure.py --local
+python -B experiments/layered_wall_adjoint_probe.py 0 18 19 20
+python -B experiments/layered_wall_adjoint_probe.py 19 --checkpoint-stride 1024
+```
