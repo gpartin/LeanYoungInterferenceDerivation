@@ -52,3 +52,11 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.LiveSlits.dark_without_incident
 #print axioms YoungInterference.LiveSlits.one_launch_two_openings
 #print axioms YoungInterference.LiveSlits.two_local_outputs
+#print axioms YoungInterference.SlitDirectional.causal_aperture_split
+#print axioms YoungInterference.SlitDirectional.translate_single
+#print axioms YoungInterference.SlitDirectional.angular_young
+#print axioms YoungInterference.SlitDirectional.angular_window_young
+#print axioms YoungInterference.SlitScreenTransfer.restoring_is_native
+#print axioms YoungInterference.SlitScreenTransfer.restoring_slope
+#print axioms YoungInterference.SlitScreenTransfer.original_step_above_radial_threshold
+#print axioms YoungInterference.SlitScreenTransfer.local_screen_error

@@ -84,6 +84,15 @@ proves that the wall alone cannot generate the measured transverse signal
 from its axial preparation. The [slit report](SLIT_RESEARCH.md) gives the
 scope of the proof, the numerical controls, and the remaining screen bridge.
 
+[The angular slit proof](LeanYoungInterferenceDerivation/SlitDirectional.lean)
+derives Young's cosine-squared factor from the same exact live history during
+the window before the aperture cones overlap. A
+[local screen bound](LeanYoungInterferenceDerivation/SlitScreenTransfer.lean)
+identifies the propagation errors that still need to decay with screen
+distance. [The far-field report](SLIT_FAR_FIELD.md) records the instability
+of the original preparation and the time-step and wall-preparation tests.
+The live-aperture far-screen convergence gate remains open.
+
 ## Verify
 
 Run `python verify.py` with the pinned Lean toolchain in a standalone
