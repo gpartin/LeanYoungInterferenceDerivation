@@ -605,3 +605,92 @@ python -B experiments/live_slit_wall_comparison.py balanced --matter 22 --planes
 python -B experiments/live_slit_wall_comparison.py balanced --matter 27 --planes 0 5 10 15 20 --axial-pad 112
 python -B experiments/live_slit_wall_comparison.py balanced --matter 22 --planes 0 5 10 --step 0.0078125 --axial-pad 144 --depths 100 --profile
 ```
+## Lean handoff for the layered direct screen
+
+The target is the actual native two-open history at the 390×224,
+step-1/128 preparation, with one upstream wavelength-nine input and
+a finite local carrier receiver 100 cubes beyond the third plane.
+The left- and right-open histories may supply single-slit powers and
+phase diagnostics. The target has no sealed-wall subtraction, frozen
+field, inserted outgoing signal, or assumed far-screen success.
+
+The owner starts from 0badd0425c5ac687affb409f7c58f512bd80347e and
+C19Core c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7.
+The closest owner results are `SlitSheet.next_is_native` (real fields,
+step 1/16), `SlitLateArrival.exact_screen_intensity_error` (prior
+history with an excess readout), `SlitDirectional.angular_young`
+(the early angular source), and `Centered.accumulated_error`
+(a time-independent symmetric linear operator). The real embedding,
+the excess theorem, and the original runaway cannot give this new
+complex live history or its direct screen bounds. The C19 bond
+enumeration and the intensity perturbation lemma are reusable.
+The public refresh hit a GitHub DNS failure. Cached search and local
+source inspection provide partial discovery coverage.
+
+First gate is a complex invariant-sheet update with the original
+V3.7 area, spring, well and centered step, applied to the measured
+geometry and its common initial carrier. Second gate is the receiver
+identity and its raw fringe error budget. The finish gate is a bound
+on the actual live history or on a rigorously enclosed realization
+of it, sufficient for direct bright and dark readings and a spatial
+Young-profile error. A floating-point replay or a theorem assuming
+that bound cannot pass the finish gate.
+
+### Machine-checked handoffs
+
+`LayeredWall.next_is_native` generalizes the earlier real sheet to
+the four complex components used in the layered experiment. It
+retains both reciprocal area forces, both χ components of the
+spring, the full density well, and the centered time step.
+`flight_variational` applies the pinned action's variational
+step to every layer. The initial signal is nonzero upstream and
+zero on or past the first plane on both starting layers. The
+only transverse field entering the screen is the signal from
+that shot's own evolved history.
+
+The force-balanced positive axial profile is supplied by
+`equilibrium_balanced`. It finds an exact periodic solution in
+the interval [7,19] by inverting the increasing local response
+and taking a fixed point of the native weighted-neighbor equation.
+`equilibrium_dark` then gives the live rotating dark reference.
+Neither lemma uses the Newton output as an exact value.
+
+`raw_screen_is_native`, `screen_enclosure`, and
+`direct_profile_bound` connect the finite detector to the direct
+live history and give the conditional Young error bound. Its
+terms are the actual two-open superposition defect and the
+actual single-opening phase defect. The sealed history does not
+enter those expressions. Neither defect has a rigorous bound
+on the complete late flight yet.
+
+### Finite-enclosure diagnostic
+
+The earlier proof used independent rational boxes on consecutive
+positions over a short history. A direct reuse loses their time
+correlation. Even for the constant free mode its radius update is
+`r[n+2] = 2 r[n+1] + r[n]`. Starting at the old rounding scale
+of 10⁻⁴⁸, exact integer evaluation reaches a radius of 10⁻⁴ at
+layer 116. The late experiment needs over 7,000 layers. Lean checks
+the growth obstruction and a separate displacement-and-increment
+bound that removes it for the constant free mode.
+
+For the full wall the linear reference operator changes during the
+flight. The centered energy identity gains a term involving the
+change of operator between updates. The proof keeps that term and
+therefore cannot transfer the constant-operator bound unchanged.
+A nonrigorous sensitivity check on the unchanged dynamics applied
+a 10⁻⁸ axial χ perturbation with periods 17 and 19 on the two
+coordinates to both initial layers. At the original time step the
+far-screen center and dark intensities moved by 4.74e-11 and
+1.24e-11, respectively, with the minimum still at offset 19.
+This checks one disturbance direction and supplies no bound on all
+field or truncation errors.
+
+The exact end gate is an error enclosure on the raw detector or its
+local complex samples for the whole live flight. Example sufficient
+bounds on the tone amplitudes at offsets 0, 18, 19, and 20 are the
+targets in `raw_minimum_from_enclosures`. At the tested resolution
+the numerical amplitudes were about 0.06894, 0.01100, 0.00918,
+and 0.00974. Those numbers motivate the targets. They are not used
+as facts in Lean. A separate error budget compares the actual
+two-open and single-open histories with Young's angular law.
