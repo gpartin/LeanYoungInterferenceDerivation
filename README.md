@@ -20,7 +20,7 @@ Changing the sign of the second source gives the complementary sine-squared
 law. These formulas compare the two-source and single-source intensities
 in the same channel, so they allow a direction-dependent source envelope.
 
-## Proof chain
+## Directional receiver
 
 1. [Native](LeanYoungInterferenceDerivation/Native.lean) embeds a real,
    three-dimensional periodic preparation in the complex two-field action,
@@ -46,10 +46,32 @@ The exact preparation uses a norm-19 homogeneous χ reference and an invariant
 zero-Ψ slice, with the transverse disturbance supplying the launched signal.
 No component of χ is frozen. The intensity is the squared modulus of the
 reference-subtracted directional amplitude divided by launch strength squared.
-It is a channel coefficient. A local screen, freely evolved material slits,
-an occupied matter background, and a limit uniform in propagation time remain
-open in this proof. The common pitch in the geometry cancels from the angle
-law, so the result needs no absolute length calibration.
+The common pitch in the geometry cancels from the angle law.
+
+## Local screen
+
+- [Exact nonlinear controls](LeanYoungInterferenceDerivation/ScreenWitness.lean)
+  follow two separated launches to a quiet site. At the first arrival,
+  equal signs double the single-source amplitude and opposite signs cancel.
+  [The detector estimate](LeanYoungInterferenceDerivation/LocalDetector.lean)
+  also bounds the normalized amplitude error by a tenth-power launch term
+  on any fixed finite history.
+- [Outgoing pulse and screen](LeanYoungInterferenceDerivation/OutgoingScreen.lean)
+  sample two explicitly prepared three-dimensional pulses into the native
+  initial layers. They derive the finite-screen tone from actual travel times.
+  The centered energy estimate controls the local detector error as the mesh
+  is refined at fixed screen distance. Taking the far-screen limit then yields
+  the complementary cosine-squared and sine-squared laws.
+- [Screen spacing](LeanYoungInterferenceDerivation/ScreenGeometry.lean)
+  gives the small-angle plane spacing $\lambda L/d$ for nonzero port separation
+  and fixed fringe order.
+
+These results concern a prepared transverse sector, a local time-windowed
+readout, and a common coordinate unit for each refinement. The proof takes
+the launch strength to zero first, refines the same physical geometry second,
+and takes the far-screen limit third. A material slit, a dynamically occupied
+matter background, and fully internal clock and ruler calibration remain open.
+See the [red-team review](SCREEN_REVIEW.md).
 
 ## Verify
 
