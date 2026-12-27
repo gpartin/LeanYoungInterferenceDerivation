@@ -62,3 +62,5 @@ The checker builds the complete proof and audits the main declarations.
 The reference textbook form is
 [OpenStax, Young's Double-Slit Experiment](https://openstax.org/books/college-physics/pages/27-3-youngs-double-slit-experiment).
 See [the proof design](DESIGN.md) for provider selection and claim gates.
+
+[Support independent mathematical research](https://emergentphysicslab.com/sponsor)
