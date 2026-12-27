@@ -114,7 +114,7 @@ def verify():
     np.testing.assert_allclose(compiled_step(a,q,dt),reference(a,q,dt),atol=2e-14,rtol=2e-14)
 
 
-def run(offsets, checkpoint_stride=0):
+def initial_flight(offsets):
     dt = 1/128
     k, omega, speed = campaign.packet_geometry(dt)
     nx,ny = 390,224
@@ -135,6 +135,13 @@ def run(offsets, checkpoint_stride=0):
     y = ny//2 + np.asarray(offsets)
     demod = dt*np.maximum(1-((times[:,None]-arrivals[None,:])/7)**2,0)**2
     demod = demod*np.exp(1j*omega*times[:,None])
+    return q0, q1, dt, y, demod, wall, radius, cosine, sine, force
+
+
+def run(offsets, checkpoint_stride=0):
+    q0, q1, dt, y, demod, wall, radius, cosine, sine, force = initial_flight(offsets)
+    nx, ny = radius.shape
+    times = range(len(demod))
     qold,qnow = q0,q1
     tones = np.zeros(len(y),complex)
     peak = np.zeros(4)

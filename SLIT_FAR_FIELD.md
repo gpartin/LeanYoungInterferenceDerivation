@@ -811,3 +811,132 @@ python -B experiments/layered_wall_initial_enclosure.py --local
 python -B experiments/layered_wall_adjoint_probe.py 0 18 19 20
 python -B experiments/layered_wall_adjoint_probe.py 19 --checkpoint-stride 1024
 ```
+
+## Direct fringe margin certificate
+
+This check starts at owner d982131 with the same C19Core pin
+c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7 and the same
+390×224, step-1/128 flight. The raw receiver uses the one
+illuminated both-open history. No slot is populated downstream.
+The acceptance gate is unconditional positivity of the three raw
+power margins, namely center/50 minus dark, left neighbor minus
+dark, and right neighbor minus dark. A successful finish has to
+bound their errors through the 7,015 steps of that same history.
+
+The closest compiled declarations are `receiver_error_identity`,
+`tube_from_green` and `raw_error_quadratures` in d982131, together
+with `raw_minimum_from_enclosures` in the same revision. The first
+three are conditional on a checked live trajectory budget, and the
+last takes separate tone enclosures. The signed power margins can
+retain cancellation across simultaneously sampled positions. The
+local discovery search also suggested the lensing phase and
+shared-shear theorems at 7b213f2d4e, whose optical comparison
+uses different initial data and supplies no certified forward
+bound for this wall. The workspace preflights were run. The
+public refresh was blocked by GitHub DNS.
+
+Use the same forward flight and inject the derivative of each
+of the three power differences as a backward receiver. Compare
+with treating the two participating tones as independent. Then
+check whether the nonlinear defect and dark-tone residual fit
+the remaining margins. Floating-point estimates are diagnostics.
+The exact result must use the native force and a proved error
+bound rather than the observed fringe as an assumption.
+
+### Tested signed bounds and repaired arithmetic
+
+Lean proves `margin_error_exact` and `dark_from_signed_errors`.
+The error in each raw power difference is its signed linear
+variation plus a difference of squared tone errors. Only the
+dark receiver's squared error can make any of the three margins
+smaller. The neighboring and center samples all come from the
+same flight.
+
+The full run and its backward calculation used every update.
+
+| Raw comparison | Numerical power margin | Joint absolute-coordinate gain | Separate gain divided by joint gain |
+| --- | ---: | ---: | ---: |
+| Center divided by 50 versus dark | 1.07890e-5 | 4.40535e5 | 2.26 |
+| Offset 18 versus dark | 3.66407e-5 | 2.55727e5 | 7.46 |
+| Offset 20 versus dark | 1.05363e-5 | 2.33732e5 | 7.67 |
+
+The largest linearized gain for a shared axial startup error
+was 3.25e-4. The numerical defect budget that would use half the
+tightest power margin is 1.22e-11 per real coordinate per step,
+using the measured joint gain. The earlier roundoff model is about
+2.51e-14 in the same units. This comparison does not include an
+enclosure for the approximate backward trajectory or for the live
+nonlinear remainder.
+
+The compensated replay uses an increment state to avoid forming
+each new increment by subtracting nearly equal positions.
+`native_increment_step` proves exact equivalence to the native
+centered update before rounding. Compensating both the position and
+increment additions changed the dark complex tone by 4.28e-15.
+The maximum change across the four complex tones was 3.60e-14 and
+the maximum χ axial change anywhere in the replay was 1.65e-9.
+These compare computed histories and place no certified enclosure
+around the exact solution. No blocked-wall history was evaluated.
+
+### Root cause and the remaining rigorous bound
+
+Retaining the increment alone does not solve the interval
+wrapping. `absoluteRadii_growth` proves exponential growth for
+the signless comparison, and `absolute_budget_exceeds_allowance`
+shows that even a radius starting at 2^-53 exceeds 1/4000 by
+layer 161 under a comparison stiffness smaller than the occupied
+matter block's. This is a failure of that enclosure algorithm.
+It gives no lower bound on the actual dynamics' growth.
+
+`rotate_onsite_derivative` and the two co-rotating balance theorems
+separate the physical angular increment from the stiff radial
+motion in the principal matter block. `local_neutral_shear`
+checks its linear phase drift. The spatial and reciprocal forces
+remain explicit loads, and retaining those terms is required for
+the full flight. `well_product_remainder` now bounds the actual
+complex χ well-force remainder. For an axial χ magnitude bounded
+by 19 it gives 3832 times the squared field error in the stated
+small-error interval. Applying the old `tube_from_green` to the
+full spatially coupled and illuminated update still requires a
+checked growth bound for that update. The standalone well bound and
+the signed margin estimates do not supply such a bound. The full
+direct theorem remains open.
+
+```text
+python -B experiments/layered_wall_margin_probe.py
+```
+
+### Rotating frames and the spatial load
+
+The local co-rotation leaves a weighted leapfrog with a skew term.
+The existing reference at d982131 handles the unweighted energy
+without that term. The weighted identity below reuses the same
+centered energy argument and adds the exact native phase factors
+on the eight projected C19 bonds.
+
+As a diagnostic over all 7,015 updates, the largest one-step change
+in the principal matter Hessian across the occupied cells fell from
+175.359 in the laboratory coordinates to 4.27e-6 in sitewise native
+co-rotation. `gauge_bond_expand` proves where the fast phase goes.
+The neighbor terms receive the exact relative phases. The skew
+term does no work in `weighted_energy_step`. When the stiffness
+varies, `weighted_energy_drift` retains its additional spatial work.
+An estimate of that work is essential before using this identity
+to enclose the illuminated trajectory.
+
+The next diagnostic used the same settled wall as the reference
+and varied only the coordinate frame. Full sitewise co-rotation
+leaves a maximum weighted neighbor drift of 0.9435 for one
+update in the transformed operator. Extending the wall rotation
+as a common vacuum phase reduces this to 0.00354 while making the
+minimum principal vacuum stiffness −304.25. Clipping the frame
+angles at each bond to a difference of 0.015 reduces the drift to
+0.1964 and keeps the principal stiffness nonnegative to roundoff,
+at the cost of a remaining local matter drift of 45.18. These are
+measurements of operator terms, independent of the choice of screen
+detector. They supply no rigorous majorant for the coupled error.
+`phase_tradeoff` locates the obstruction for scalar rotation angles
+that stay below the preferred vacuum angle. As the preferred angles
+separate, the wall must retain a local lag or the bond must carry a
+relative phase. The exact nonlinear error budget for all 7,015 updates
+remains open.
