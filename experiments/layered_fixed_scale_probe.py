@@ -9,7 +9,7 @@ from numba import config, njit, prange, set_num_threads
 from scipy.sparse import coo_matrix
 from scipy.fft import next_fast_len
 
-from layered_wall_adjoint_probe import compiled_step_into, verify
+from layered_wall_adjoint_probe import compiled_step, compiled_step_into, difference_at, square_abs, verify
 from live_slit_wall_comparison import balance_chi, projected_difference, well
 
 
@@ -62,6 +62,41 @@ def peak_sample(now, dark_radius, scale, n, cut=0):
         "transverse_psi": abs(local[1]), "dark_radius": dark_radius[i, j],
         "matter_load_abs": matter*transverse, "restoring_load_abs": abs(well(clock))*transverse,
     }
+
+
+@njit(parallel=True)
+def frozen_axial_step(old, now, matter, radius_squared, step, future, product):
+    """Keep axial fields fixed and evaluate the full nonlinear transverse force."""
+    height, width, _ = now.shape
+    for i in prange(height):
+        for j in range(width):
+            product[i, j, 0] = matter[i, j]*now[i, j, 0]
+    for i in prange(height):
+        up, down = (i-1) % height, (i+1) % height
+        for j in range(width):
+            left, right = (j-1) % width, (j+1) % width
+            v = now[i, j, 0]
+            p = matter[i, j]
+            density = radius_squared[i, j]+square_abs(v)
+            onsite = (p*p+3*(density-361)**5/19**8)*v
+            spring = 2*difference_at(now, i, j, 0, up, down, left, right)
+            area = (2*p/361)*difference_at(product, i, j, 0, up, down, left, right)
+            future[i, j, 0] = 2*v-old[i, j, 0]-step*step*(onsite+spring+area)
+
+
+def verify_frozen_axial():
+    rng = np.random.default_rng(71)
+    old = rng.normal(size=(4, 8, 9, 1)).astype(np.complex128)
+    now = old.copy()
+    now[1] = 0
+    now[3] += 1j*rng.normal(size=now[3].shape)
+    step = 1/128
+    native = compiled_step(old, now, step)
+    scalar = np.empty_like(now[3])
+    product = np.empty_like(scalar)
+    frozen_axial_step(old[3], now[3], now[0, :, :, 0].real.copy(), abs(now[2, :, :, 0])**2,
+                     step, scalar, product)
+    np.testing.assert_allclose(scalar, native[3], rtol=2e-14, atol=2e-14)
 
 
 def balance_reflected_wall(matter, scale):
@@ -163,13 +198,24 @@ def propagate_exit_history(readings, distance, step):
 
 
 def run(scale, threads, density_preserving=False, step=1/128, exit_probe=False,
-        transfer_probe=False, broadband_probe=False, amplitude_audit=False):
+        transfer_probe=False, broadband_probe=False, amplitude_audit=False, wall="live",
+        record_carrier=False):
     set_num_threads(min(threads, config.NUMBA_NUM_THREADS))
     verify()
     old, now, velocity, omega, receipt = prepare(scale, step, density_preserving)
-    print(json.dumps({"phase": "prepared", **receipt}), flush=True)
+    print(json.dumps({"phase": "prepared", "wall": wall, **receipt}), flush=True)
     spare = np.empty_like(now)
     area = np.empty_like(now[0])
+    if wall == "frozen-axial":
+        verify_frozen_axial()
+        matter = now[0, :, :, 0].real.copy()
+        radius_squared = abs(now[2, :, :, 0])**2
+        old[:3] = spare[:3] = now[:3]
+    elif wall == "frozen-solid":
+        rows, columns = np.nonzero(now[0, :, :, 0])
+        matter = now[0, rows, columns, 0].copy()
+        radius = now[2, rows, columns, 0].copy()
+        phase_increment = np.conj(old[0, rows, columns, 0]/matter)
     offsets = np.arange(-52, 53)
     # A centered one-unit detector in the carrier chart. A cell on
     # either edge contributes half its weight at even resolutions.
@@ -232,10 +278,19 @@ def run(scale, threads, density_preserving=False, step=1/128, exit_probe=False,
             tone += phase*window*now[3, 170*scale, y, 0]
         if n == stop_updates:
             break
-        compiled_step_into(old, now, step, spare, area)
+        if wall == "frozen-axial":
+            frozen_axial_step(old[3], now[3], matter, radius_squared, step, spare[3], area)
+        else:
+            compiled_step_into(old, now, step, spare, area)
+            if wall == "frozen-solid":
+                matter = matter*phase_increment
+                spare[0, rows, columns, 0] = matter
+                spare[1, rows, columns, 0] = 0
+                spare[2, rows, columns, 0] = radius
         old, now, spare = now, spare, old
         if n % (2000*scale) == 0:
-            if not np.isfinite(now).all():
+            checked = now[3] if wall == "frozen-axial" else now
+            if not np.isfinite(checked).all():
                 raise ArithmeticError("The illuminated native trajectory left the finite field range.")
             print(json.dumps({"phase": "evolving", "scale": scale, "updates": n,
                               "seconds": time.perf_counter()-start}), flush=True)
@@ -279,15 +334,19 @@ def run(scale, threads, density_preserving=False, step=1/128, exit_probe=False,
     comparison = np.cos(phase_difference/2)**2 * envelope
     region = abs(offsets) <= 40
     profile_rms = np.sqrt(np.mean((normalized[region]-comparison[region])**2))
-    print(json.dumps({
-        "phase": "screen", "scale": scale, "updates": 7015*scale,
+    screen = {
+        "phase": "screen", "wall": wall, "scale": scale, "updates": 7015*scale,
         "seconds": time.perf_counter()-start, "first_dark_offset": int(dark),
         "dark_to_center_power": float(normalized[center+dark]),
         "power_at_offset_19": float(normalized[center+19]),
         "center_tone": float(abs(coarse_tone[center])),
         "coordinate_young_profile_rms": float(profile_rms),
         "offsets": offsets.tolist(), "normalized_raw_power": normalized.tolist(),
-    }), flush=True)
+    }
+    if record_carrier:
+        screen["carrier_real"] = coarse_tone.real.tolist()
+        screen["carrier_imag"] = coarse_tone.imag.tolist()
+    print(json.dumps(screen), flush=True)
     if transfer_probe:
         for d, recorded in zip(depths, exit_tone):
             predicted = propagate_exit_tone(recorded, d, 170*scale, omega, step)
@@ -321,6 +380,10 @@ if __name__ == "__main__":
     parser.add_argument("--density-preserving-launch", action="store_true")
     parser.add_argument("--amplitude-audit", action="store_true",
                         help="Track live transverse amplitude and centered energy on the same flight.")
+    parser.add_argument("--wall", choices=("live", "frozen-axial", "frozen-solid"), default="live",
+                        help="Select the exact live flight or a separately labeled frozen reference.")
+    parser.add_argument("--record-carrier", action="store_true",
+                        help="Save raw complex detector amplitudes for signed reference comparisons.")
     probe = parser.add_mutually_exclusive_group()
     probe.add_argument("--exit-probe", action="store_true",
                        help="Read two raw exit planes of the same live history.")
@@ -331,6 +394,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.scale < 1 or args.threads < 1:
         parser.error("Use positive scales and thread counts.")
+    if args.wall != "live" and args.amplitude_audit:
+        parser.error("The coupled energy audit is for the live wall.")
     run(args.scale, args.threads, args.density_preserving_launch,
         exit_probe=args.exit_probe, transfer_probe=args.transfer_probe, broadband_probe=args.broadband_probe,
-        amplitude_audit=args.amplitude_audit)
+        amplitude_audit=args.amplitude_audit, wall=args.wall, record_carrier=args.record_carrier)

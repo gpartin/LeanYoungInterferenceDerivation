@@ -598,3 +598,101 @@ dominant in the two numerical flights. Its limit and the limits
 of the illuminated restoring, matter and reciprocal-area
 drives remain open. The four original terms are still all
 retained in the exact screen formula.
+
+## Matched frozen-wall reference
+
+This diagnostic uses the same both-open periodic three-layer geometry,
+the same two upstream launch layers, and the same carrier clock and
+footprint at 100/9 wavelengths. The live target follows the exact V3.7
+complex centered map on C19Core
+`c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`. The comparison pins the
+axial material and axial χ while evaluating the full nonlinear native
+transverse force, including area and spring. A material-only comparison
+can keep the original axial matter phase rate and evolve all fields off
+the original solid sites. The frozen histories are comparison probes.
+Only the one-packet freely running wall defines the target detector.
+
+Discovery at local `38c896e` identified
+`ExteriorScreen.exact_exterior_response`, `driveRecord_add`,
+`ScreenSourceLimits.raw_drive_as_measured_impulses` and
+`LayeredMargins.margin_survives` for the transfer. The older
+single-plane frozen benchmark in [the wall comparison](SLIT_FAR_FIELD.md#matched-comparison-of-the-three-wall-treatments)
+uses other layers, screen normalization and a different preparation.
+The public snapshot has related force-transfer and free packet
+results without this prepared geometry. Fresh `before` scans
+were blocked by registration gaps in the shared workspaces, so the
+comparison uses those owner and Core pins and the cached indexes.
+
+The comparison tests whether the raw frozen profile and the raw
+live profile agree to within the frozen fringe's signed margin.
+Compare complex tones without fitting amplitudes or phases. The
+retarded difference is a proof tool. The raw live intensity is
+taken from the original both-open run alone. No sealed or
+single-slit shot, outgoing seed or fitted fringe enters it.
+The strict end-to-end gate would require a rigorous reference
+profile and uniform control of the live-to-reference defect
+under refinement. Finite-resolution observations test this route.
+
+### Matched raw readings
+
+Each profile is read directly from its own both-open history. The
+reference never normalizes or subtracts from the live raw reading.
+The differences below use the original complex tones without phase
+alignment. The largest defect is over offsets −40 through 40 and
+uses the live center amplitude as its unit.
+
+| Grid | Live first dark / center power | Frozen first dark / center power | Largest complex tone defect / live center amplitude |
+|---|---:|---:|---:|
+| 390 × 224 | 1.7730% | 1.7893% | 0.1047% |
+| 780 × 448 | 1.1357% | 1.1678% | 0.4463% |
+
+Offset 19 is the first minimum for both histories on both grids.
+The frozen/live RMS deviations from the same finite-distance
+Young comparison are 0.04107/0.04054 and 0.02221/0.02124,
+respectively. The material-only control at refinement 1 also has
+its first minimum at 19, with 1.7346% of its own center power.
+
+The unsigned error budget based on the recorded complex differences
+leaves all three fringe margins positive on both grids. In the
+tightest comparison, offset 20 versus 19 on the doubled grid, it
+leaves a lower margin of 0.0000944 times the live center power.
+Keeping the actual signs of the complex corrections improves that
+lower margin to 0.000981. The unsigned margin shrinks at refinement
+2, and the largest tone defect grows. Two successful finite tests
+cannot supply a uniform bound or a vanishing defect.
+
+At refinement 1, propagation of the four drives reconstructs
+each raw record within 1.18e-15. At offset 19 the live-to-frozen
+differences in the crossing and restoring channels are 0.07415%
+and 0.04023% of the live center amplitude. Each of the matter
+and direct area differences is below 3e-11 of that amplitude
+there. The total defect is 0.09416%; these drives combine as
+complex amplitudes. This is a signed diagnostic of the existing
+four channels at cut 71.
+
+`FrozenWallReference.raw_screen_eq_frozen_add_defect` proves that
+the exact live screen is the frozen raw screen plus the retarded
+response of the difference in exterior sources.
+`frozen_sources_exterior` shows the frozen reference has only the
+crossing-bond and restoring channels at cut 71. The live material
+and reciprocal-area channels still enter the defect.
+`live_margin_of_frozen_budget` specifies the signed bound that
+transfers any certified frozen margin to the *raw live* screen.
+`live_power_limit_of_frozen` transfers a frozen continuum tone
+limit when the received defect vanishes. The reference continuum
+limit and the uniform live-to-reference estimate remain open.
+
+```text
+python -B -X utf8 experiments/layered_fixed_scale_probe.py --scale 1 --wall live --record-carrier
+python -B -X utf8 experiments/layered_fixed_scale_probe.py --scale 1 --wall frozen-axial --record-carrier
+python -B -X utf8 experiments/layered_fixed_scale_probe.py --scale 1 --wall frozen-solid --record-carrier
+python -B -X utf8 experiments/compare_layered_wall_reference.py <live-jsonl> <reference-jsonl>
+```
+
+Repeat the live and held-axial commands with `--scale 2` for the
+doubled grid. The comparison script checks that both receipts used
+the same preparation and detector offsets. The held-axial engine
+checks its complex transverse update against the original V3.7 step.
+For the channel reconstruction use
+`python -B -X utf8 experiments/layered_fixed_scale_sources.py --scale 1`
+with and without `--frozen-axial`.

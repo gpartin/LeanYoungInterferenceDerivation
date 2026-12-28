@@ -7,7 +7,7 @@ import time
 import numpy as np
 from numba import config, njit, prange, set_num_threads
 
-from layered_fixed_scale_probe import prepare
+from layered_fixed_scale_probe import frozen_axial_step, prepare, verify_frozen_axial
 from layered_wall_adjoint_probe import compiled_step_into, difference_at, square_abs, verify
 
 
@@ -71,7 +71,7 @@ def advance_channels(old, now, target, before, live, after, area, density, cut, 
                 target[k, i, j, 0] = 2*now[k, i, j, 0]-old[k, i, j, 0]+step**2*(gain*drive-2*spring)
 
 
-def run(scale, cut, threads, density_balance):
+def run(scale, cut, threads, density_balance, frozen_axial=False):
     set_num_threads(min(threads, config.NUMBA_NUM_THREADS))
     verify()
     step = 1/128
@@ -79,6 +79,11 @@ def run(scale, cut, threads, density_balance):
     print(json.dumps({"phase": "prepared", "cut": cut, **receipt}), flush=True)
     spare = np.empty_like(now)
     area = np.empty_like(now[0])
+    if frozen_axial:
+        verify_frozen_axial()
+        matter = now[0, :, :, 0].real.copy()
+        radius_squared = abs(now[2, :, :, 0])**2
+        old[:3] = spare[:3] = now[:3]
     count = 9 if density_balance else 4
     density = np.empty(area.shape, dtype=np.float64)
     channel_old = np.zeros((count, *area.shape), dtype=now.dtype)
@@ -102,7 +107,11 @@ def run(scale, cut, threads, density_balance):
         records[1:] += weight*channel_now[:, 170*scale, y, 0]
         if n == 7015*scale:
             break
-        compiled_step_into(old, now, step, spare, area)
+        if frozen_axial:
+            frozen_axial_step(old[3], now[3], matter, radius_squared, step, spare[3], area)
+            area *= -1
+        else:
+            compiled_step_into(old, now, step, spare, area)
         if density_balance:
             store_chi_density(now, density)
         advance_channels(channel_old, channel_now, channel_spare,
@@ -119,6 +128,7 @@ def run(scale, cut, threads, density_balance):
         raise ArithmeticError(f"The same-history source sum did not reconstruct the screen: {residual}.")
     print(json.dumps({
         "phase": "screen", "scale": scale, "cut": cut, "offsets": offsets.tolist(),
+        "wall": "frozen-axial" if frozen_axial else "live",
         "seconds": time.perf_counter()-start, "max_complex_residual": float(residual),
         "raw": [[z.real, z.imag] for z in raw],
         "sources": {name: [[z.real, z.imag] for z in channel]
@@ -143,7 +153,11 @@ if __name__ == "__main__":
     parser.add_argument("--cut", type=int, choices=(71, 75), default=71)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--density-balance", action="store_true")
+    parser.add_argument("--frozen-axial", action="store_true",
+                        help="Resolve the retarded drives of the held-axial comparison alone.")
     args = parser.parse_args()
     if args.scale < 1 or args.threads < 1:
         parser.error("Use positive scales and thread counts.")
-    run(args.scale, args.cut, args.threads, args.density_balance)
+    if args.frozen_axial and args.density_balance:
+        parser.error("The radial density-balance reduction uses the live axial equation.")
+    run(args.scale, args.cut, args.threads, args.density_balance, args.frozen_axial)

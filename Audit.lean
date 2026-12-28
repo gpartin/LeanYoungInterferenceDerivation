@@ -13,6 +13,9 @@ import LeanYoungInterferenceDerivation
 #check YoungInterference.DarkExteriorDecay.dark_well_vanishes_throughout_exterior
 #check YoungInterference.ExteriorStability.raw_drive_accumulated_l2
 #check YoungInterference.LiveChiEnergy.restoring_limit_iff_illuminated_of_live_energy_budget
+#check YoungInterference.ExteriorScreen.causalSum_of_step
+#check YoungInterference.ExteriorScreen.raw_screen_of_cut
+#check YoungInterference.FrozenWallReference.live_margin_of_frozen_budget
 
 #print axioms YoungInterference.Native.variational_history
 #print axioms YoungInterference.Native.launched_derivative
@@ -321,3 +324,11 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.LiveChiEnergy.homogeneous_history_uses_native
 #print axioms YoungInterference.LiveChiEnergy.homogeneous_escape_step
 #print axioms YoungInterference.LiveChiEnergy.homogeneous_escape
+#print axioms YoungInterference.FrozenWallReference.frozen_signal_step
+#print axioms YoungInterference.FrozenWallReference.frozen_exterior_step
+#print axioms YoungInterference.FrozenWallReference.frozen_sources_exterior
+#print axioms YoungInterference.FrozenWallReference.frozen_exterior_response
+#print axioms YoungInterference.FrozenWallReference.frozen_screen_of_sources
+#print axioms YoungInterference.FrozenWallReference.raw_screen_eq_frozen_add_defect
+#print axioms YoungInterference.FrozenWallReference.live_margin_of_frozen_budget
+#print axioms YoungInterference.FrozenWallReference.live_power_limit_of_frozen
