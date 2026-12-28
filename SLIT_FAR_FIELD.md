@@ -940,3 +940,85 @@ that stay below the preferred vacuum angle. As the preferred angles
 separate, the wall must retain a local lag or the bond must carry a
 relative phase. The exact nonlinear error budget for all 7,015 updates
 remains open.
+
+### Direct enclosure using the full native force
+
+The next attempt keeps the previous two field layers in position and
+increment form and treats the complete neighbor force as a single
+perturbation. It uses the exact V3.7 normalized sheet and the original
+7,015-step receiver with one upstream packet. A checked high-precision
+replay is a way to test a conservative bound without assuming the
+observed dark fringe. The pass gate is three positive raw margins
+after enclosing startup, force evaluation, all forward updates and
+readout. A sealed trace, prescribed outgoing wave, modified wall,
+or assumed exact trajectory bound cannot discharge that gate.
+
+At `405ece9dd18abb191af0617c01cb8f810e6ebbb3`, the closest providers
+are `native_increment_step`, `well_product_remainder`, `tube_from_green`,
+`weighted_energy_drift`, and `dark_from_signed_errors`. The existing
+Green theorem assumes a bound for the linearized coupled evolution,
+and the rotating identity leaves spatial work explicit. The earlier
+`absolute_budget_exceeds_allowance` excludes enough precision from
+ordinary double precision for the independent absolute comparison.
+The present route uses a precision-dependent enclosure of the full
+force, including both area terms and the direct spring, with only
+reference trajectory caps checked in a replay. The Lean pin is
+`c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`. The default and dedicated
+workspace `before` checks hit registry coverage gaps. Local source
+discovery still found the axis and frequency results, whose free
+wave hypotheses differ from this coupled wall. Public refresh was
+blocked by GitHub DNS.
+
+The action lock SHA-256 is
+`AA0C54A4ADB7A4CC34732A7F4ED6F0C84DC24C1792CDFC629B66CB1DA963BC76`.
+The governing specification SHA-256 is
+`57B5EFB0C7A2121D3C7C0F8BDF1DB5F8D5D82B0E47B166C90DDED42C4A61CB33`.
+The four projected components and both governing forces are
+explicit in [the exact step](LeanYoungInterferenceDerivation/LayeredWall.lean).
+
+Lean proves that, within the specified field caps, the complete
+force changes by at most 10,000 times the maximum complex field
+error. In particular, each projected neighbor load has weight
+sum 20 and difference norm bound 40. The force theorem also
+includes the reciprocal area terms and the sixth-power density
+well. The exact trajectory is admitted to the caps by induction
+from the reference trajectory's stricter caps and the established
+error at that layer.
+
+`flight_budget_7015` bounds the error in each stored complex
+component by 2^-53 if the launch and local defects meet the
+specified 2^-8400 precision budget. The raw detector amplifies
+that field error by less than 7016/128, and
+`raw_dark_of_replay` proves all three strict dark-fringe
+inequalities from four finite-replay amplitude bounds. The theorem
+does not take the numerical values of the exact detector as
+hypotheses. Its premises are a rounded reference history, bounds
+on its defects and the four reference readings. The 8,400 bits
+are sufficient for this conservative estimate, not a lower bound
+on the precision needed by other methods.
+
+Exact integer force signs checked the original both-open axial
+startup to radius 2^-640 at 704-bit storage after 23 refinements.
+A separate 8,400-bit
+integer backend run updated the complete 87,360-site setup once
+from a diagnostic double-precision launch. The rounded update
+agreed with the double-precision update within 3.56e-15. A
+small fully complex control compared all 96 real outputs of the
+integer kernel against independent rational forces. Each was
+within a half unit of the exact result. The kernel removes large
+power-of-two factors before integer division and uses shifts for
+the explicit dyadic scalings. The measured raw kick time for
+one 8,400-bit update was around 56 seconds with this Python
+backend, implying roughly 109 hours for 7,015 kicks at that rate.
+This is a runtime projection, based on one step.
+
+The full fringe proof still needs the seed enclosure at the
+required precision, a complete verified replay and enclosed
+reference detector values. The integer probes above do not
+discharge these hypotheses. The raw 1.77% power result remains
+numerical.
+
+```text
+python -B experiments/layered_wall_initial_enclosure.py --precision-bits 704 --target-bits 640 --refinements 32
+python -B experiments/layered_wall_dyadic_probe.py --bits 8400 --updates 1
+```

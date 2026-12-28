@@ -160,3 +160,15 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.LayeredRotation.weighted_energy_drift
 #print axioms YoungInterference.LayeredRotation.effective_stiffness_nonneg
 #print axioms YoungInterference.LayeredRotation.phase_tradeoff
+#print axioms YoungInterference.LayeredFlightBudget.bond_error
+#print axioms YoungInterference.LayeredFlightBudget.exact_force_step
+#print axioms YoungInterference.LayeredFlightBudget.full_force_error
+#print axioms YoungInterference.LayeredFlightBudget.widened_caps
+#print axioms YoungInterference.LayeredFlightBudget.propagate_layer
+#print axioms YoungInterference.LayeredFlightBudget.replay_enclosure
+#print axioms YoungInterference.LayeredFlightBudget.flight_budget_7015
+#print axioms YoungInterference.LayeredFlightBudget.replay_tone_error
+#print axioms YoungInterference.LayeredFlightBudget.raw_dark_of_replay
+#print axioms YoungInterference.LayeredFlightBudget.rounded_ratio_error
+#print axioms YoungInterference.LayeredFlightBudget.rounded_complex_error
+#print axioms YoungInterference.LayeredFlightBudget.rounded_kick_defect
