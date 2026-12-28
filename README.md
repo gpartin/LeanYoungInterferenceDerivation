@@ -73,6 +73,12 @@ and takes the far-screen limit third. A material slit, a dynamically occupied
 matter background, and fully internal clock and ruler calibration remain open.
 See the [red-team review](SCREEN_REVIEW.md).
 
+## Research paper
+
+Greg D. Partin (2026), *Local Young Interference from a Two-Field C19 Lattice Action: Exact finite-lattice controls and an ordered weak-launch, fixed-screen and far-screen limit*, version 1.0. [Published DOI](https://doi.org/10.5281/zenodo.25701455) · [Concept DOI](https://doi.org/10.5281/zenodo.25701454) · [PDF](paper/YoungInterference-v1.pdf) · [LaTeX](paper/YoungInterference-v1.tex) · [Research paper information](paper/README.md).
+
+The local-screen proof was accepted in [LeanPool PR #1700](https://github.com/LeanPool/lean-pool/pull/1700) and integrated into the [exact verified owner revision](https://github.com/gpartin/LeanYoungInterferenceDerivation/tree/c41089206a80e976072b93596f40a4834781598d). This is a scoped mathematical derivation, not a claim of material slits or empirical validation. The manuscript is CC BY-NC-ND 4.0, separate from the MIT Lean source.
+
 ## Verify
 
 Run `python verify.py` with the pinned Lean toolchain in a standalone
