@@ -131,5 +131,40 @@ theorem accumulated_error (A : V →ₗ[ℝ] V) (hs : symmetric A) (η R : ℝ)
         htriangle.trans (add_le_add hn (hv.trans (div_le_div_of_nonneg_right (hE (n+1)) hη.le)))
       _ = _ := by push_cast; ring
 
+/-- At CFL at most one the centered energy controls the spring form
+of each individual position, even when the operator has zero modes. -/
+theorem spring_control (A : V →ₗ[ℝ] V) (hs : symmetric A)
+    (hpos : ∀ x, 0 ≤ ⟪x, A x⟫) (hcfl : ∀ x, ⟪x, A x⟫ ≤ ‖x‖^2)
+    (a b : V) : ⟪b,A b⟫ ≤ 2*energy A a b := by
+  have hpar : ⟪b-a,A (b-a)⟫+⟪b+a,A (b+a)⟫ = 2*(⟪b,A b⟫+⟪a,A a⟫) := by
+    simp only [map_sub, map_add, inner_sub_left, inner_sub_right, inner_add_left, inner_add_right]
+    ring
+  rw [energy_rewrite A hs]
+  linarith only [hpar, hpos a, hcfl (b-a), sq_nonneg ‖b-a‖]
+
+/-- The retarded zero-data response accumulates the spring-energy norm
+linearly in native time, for nonconstant as well as constant drives. -/
+theorem forced_spring_energy (A : V →ₗ[ℝ] V) (hs : symmetric A)
+    (hpos : ∀ x, 0 ≤ ⟪x, A x⟫) (hcfl : ∀ x, ⟪x, A x⟫ ≤ ‖x‖^2)
+    (u r : ℕ → V) (h₀ : u 0 = 0) (h₁ : u 1 = 0)
+    (hstep : ∀ n, (u (n+2)-u (n+1))-(u (n+1)-u n) = r n-A (u (n+1))) (n : ℕ) :
+    ⟪u (n+1), A (u (n+1))⟫ ≤ 8*(∑ j ∈ Finset.range n, ‖r j‖)^2 := by
+  have hcfl' (x : V) : ⟪x, A x⟫ ≤ 4*(1-(1/2:ℝ)^2)*‖x‖^2 := by
+    nlinarith only [hcfl x, sq_nonneg ‖x‖]
+  have hE (j : ℕ) : Real.sqrt (energy A (u j) (u (j+1))) ≤ 2*∑ i ∈ Finset.range j, ‖r i‖ := by
+    induction j with
+    | zero => simp [h₀, h₁, energy]
+    | succ j ih =>
+      have h := sqrt_energy_step A hs (1/2) (by norm_num) hpos hcfl'
+        (u j) (u (j+1)) (u (j+2)) (r j) (hstep j)
+      rw [Finset.sum_range_succ]
+      linarith only [h, ih]
+  have hnon : 0 ≤ energy A (u n) (u (n+1)) :=
+    (by positivity : 0 ≤ (1/2:ℝ)^2*‖u (n+1)-u n‖^2).trans
+      (coercive A hs (1/2) hpos hcfl' (u n) (u (n+1)))
+  have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) (hE n) 2
+  rw [Real.sq_sqrt hnon] at hsq
+  linarith only [spring_control A hs hpos hcfl (u n) (u (n+1)), hsq]
+
 end
 end YoungInterference.Centered

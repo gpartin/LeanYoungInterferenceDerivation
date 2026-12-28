@@ -69,15 +69,57 @@ The common pitch in the geometry cancels from the angle law.
 These results concern a prepared transverse sector, a local time-windowed
 readout, and a common coordinate unit for each refinement. The proof takes
 the launch strength to zero first, refines the same physical geometry second,
-and takes the far-screen limit third. A material slit, a dynamically occupied
-matter background, and fully internal clock and ruler calibration remain open.
+and takes the far-screen limit third. This result concerns outgoing pulses.
+The live material-slit work has its own hypotheses and open limit below.
 See the [red-team review](SCREEN_REVIEW.md).
 
 ## Research paper
 
 Greg D. Partin (2026), *Local Young Interference from a Two-Field C19 Lattice Action: Exact finite-lattice controls and an ordered weak-launch, fixed-screen and far-screen limit*, version 1.0. [Published DOI](https://doi.org/10.5281/zenodo.25701455) · [Concept DOI](https://doi.org/10.5281/zenodo.25701454) · [PDF](paper/YoungInterference-v1.pdf) · [LaTeX](paper/YoungInterference-v1.tex) · [Research paper information](paper/README.md).
 
-The local-screen proof was accepted in [LeanPool PR #1700](https://github.com/LeanPool/lean-pool/pull/1700) and integrated into the [exact verified owner revision](https://github.com/gpartin/LeanYoungInterferenceDerivation/tree/c41089206a80e976072b93596f40a4834781598d). This is a scoped mathematical derivation, not a claim of material slits or empirical validation. The manuscript is CC BY-NC-ND 4.0, separate from the MIT Lean source.
+The local-screen proof was accepted in [LeanPool PR #1700](https://github.com/LeanPool/lean-pool/pull/1700) and integrated into the [exact verified owner revision](https://github.com/gpartin/LeanYoungInterferenceDerivation/tree/c41089206a80e976072b93596f40a4834781598d). The paper covers the outgoing-pulse result. The manuscript is CC BY-NC-ND 4.0, separate from the MIT Lean source.
+
+## Live slit encounter
+
+[The exact finite slit test](LeanYoungInterferenceDerivation/LiveSlits.lean)
+starts with a single upstream wavefront and two openings in a prepared
+material plane. Both fields evolve by V3.7. The transverse signal behind
+each opening exceeds its separately sealed control and the reading between
+the openings. Lean checks this at two successive downstream depths and
+proves that the wall alone cannot generate the measured transverse signal
+from its axial preparation. The [slit report](SLIT_RESEARCH.md) gives the
+scope of the proof, the numerical controls, and the remaining screen bridge.
+
+[The angular slit proof](LeanYoungInterferenceDerivation/SlitDirectional.lean)
+derives Young's cosine-squared factor from the same exact live history during
+the window before the aperture cones overlap. A
+[local screen bound](LeanYoungInterferenceDerivation/SlitScreenTransfer.lean)
+identifies the propagation errors that still need to decay with screen
+distance. [The far-field report](SLIT_FAR_FIELD.md) records the instability
+of the original preparation and the time-step and wall-preparation tests.
+[The screen gate](LeanYoungInterferenceDerivation/SlitScreenGate.lean)
+certifies wall escape in the original history and gives an exact moving-window
+readout of its leading signal. The window misses the expected slower
+long-wave arrival at large depths. The live-aperture far-screen convergence
+gate remains open.
+
+[The retarded source split](LeanYoungInterferenceDerivation/SlitRetardedSource.lean)
+separates the actual matched reading into the propagated early and late drives.
+The early contribution keeps the exact Young angular factor at every depth
+and layer. Its local screen profile approaches the fringe prediction in the
+finite diagnostic. The raw screen reading includes the late drive too.
+
+[The late force attribution](LeanYoungInterferenceDerivation/SlitLateForces.lean)
+keeps the restoring, matter and reciprocal area responses separate in the
+actual detector record. [The escape proof](LeanYoungInterferenceDerivation/SlitRunaway.lean)
+rules out a uniform density cap for the original discrete history.
+The direct slow-arrival detector has yet to resolve Young fringes.
+
+The [fixed-scale layered wall](FIXED_SCALE_YOUNG.md) is a separate live
+preparation with one incoming wave. Lean derives its exact unsubtracted
+screen response and phase-sensitive bounds on three dark-fringe margins.
+All three numerical margins are positive on the three tested grids.
+Uniform positivity and the live continuum fringe profile remain open.
 
 ## Verify
 
