@@ -134,6 +134,47 @@ theorem equilibrium_balanced (l r : Bool) : Balanced l r (equilibrium l r) := by
   unfold bondLoad
   linear_combination hv
 
+/-- The exact axial balance works on any periodic refinement of the
+material pattern. The local response and all bond weights are reused. -/
+theorem exists_periodic_axial_balance (wrap : Point → Point)
+    (hwrap : ∀ x a b, wrap (move (wrap x) a b) = wrap (move x a b))
+    (hidem : ∀ x, wrap (wrap x) = wrap x)
+    (p : Point → ℝ) (hp : ∀ x, p x ∈ Set.Icc 0 22)
+    (hperiodic : ∀ x, p (wrap x) = p x) :
+    ∃ c : Point → ℝ, (∀ x, c x ∈ Set.Icc 7 19) ∧ (∀ x, c (wrap x) = c x) ∧
+      ∀ x, (p x^2 + 3*((c x)^2-361)^5/19^8)*c x + 2*bondLoad c x = 0 := by
+  have hdem (f : Point → Radius) (x : Point) :
+      demand (fun y => (f (wrap y) : ℝ)) x ∈ Set.Icc 280 760 := by
+    have hl := demand_mono (fun _ => 7) (fun y => (f (wrap y) : ℝ)) (fun y => (f (wrap y)).2.1) x
+    have hu := demand_mono (fun y => (f (wrap y) : ℝ)) (fun _ => 19) (fun y => (f (wrap y)).2.2) x
+    norm_num [demand] at hl hu ⊢
+    exact ⟨hl, hu⟩
+  let mp : (Point → Radius) →o (Point → Radius) :=
+    ⟨fun f x => respond (p x) (demand (fun y => (f (wrap y) : ℝ)) x) (hp x) (hdem f x),
+      by
+        intro f g hfg x
+        have hm := demand_mono (fun y => (f (wrap y) : ℝ)) (fun y => (g (wrap y) : ℝ))
+          (fun y => hfg (wrap y)) x
+        change (respond _ _ _ _ : ℝ) ≤ (respond _ _ _ _ : ℝ)
+        by_contra! hb
+        have he := response_strict (p x) (respond _ _ _ _).2 (respond _ _ _ _).2 hb
+        rw [respond_correct, respond_correct] at he
+        exact (not_lt_of_ge hm) he⟩
+  let q := OrderHom.lfp mp
+  let c : Point → ℝ := fun x => q (wrap x)
+  refine ⟨c, fun x => (q (wrap x)).2, fun x => by simp [c, hidem], ?_⟩
+  intro x
+  have hm := congrArg (fun f : Point → Radius => (f (wrap x) : ℝ)) (OrderHom.map_lfp mp)
+  change (respond (p (wrap x)) (demand c (wrap x)) (hp (wrap x)) (hdem q (wrap x)) : ℝ)
+    = c x at hm
+  have he := respond_correct (p (wrap x)) (demand c (wrap x)) (hp (wrap x)) (hdem q (wrap x))
+  rw [hm, hperiodic] at he
+  have hf : demand c (wrap x) = demand c x := by simp only [demand, c, hwrap]
+  rw [hf] at he
+  unfold response demand at he
+  unfold bondLoad
+  linear_combination he
+
 theorem equilibrium_dark (l r : Bool) (t : ℕ) :
     step h (darkLayer l r (equilibrium l r) t) (darkLayer l r (equilibrium l r) (t+1)) =
       darkLayer l r (equilibrium l r) (t+2) := by

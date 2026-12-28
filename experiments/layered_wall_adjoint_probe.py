@@ -24,10 +24,8 @@ def square_abs(x):
     return x.real*x.real + x.imag*x.imag
 
 @njit(parallel=True)
-def compiled_step(old, now, dt):
-    result = np.empty_like(now)
+def compiled_step_into(old, now, dt, result, area):
     p,b,u,v = now[0],now[1],now[2],now[3]
-    area = np.empty_like(p)
     height,width,shots = p.shape
     for i in prange(height):
         for j in range(width):
@@ -52,6 +50,13 @@ def compiled_step(old, now, dt):
                 result[1,i,j,s] = 2*bm-old[1,i,j,s]-dt*dt*(a*bm+2*um.conjugate()*g/361)
                 result[2,i,j,s] = 2*um-old[2,i,j,s]-dt*dt*(restoring*um+2*du+2*bm.conjugate()*g/361)
                 result[3,i,j,s] = 2*vm-old[3,i,j,s]-dt*dt*(restoring*vm+2*dv-2*pm.conjugate()*g/361)
+
+
+@njit
+def compiled_step(old, now, dt):
+    result = np.empty_like(now)
+    area = np.empty_like(now[0])
+    compiled_step_into(old, now, dt, result, area)
     return result
 
 

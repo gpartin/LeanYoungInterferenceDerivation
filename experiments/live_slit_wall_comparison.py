@@ -46,9 +46,10 @@ def well(radius_sq):
     return 3*(radius_sq - 361)**5 / 19**8
 
 
-def balance_chi(matter):
+def balance_chi(matter, lap=None):
     """Solve the static axial chi equation on the prepared wall."""
-    lap = sheet_matrix(matter.shape)
+    if lap is None:
+        lap = sheet_matrix(matter.shape)
     p2 = matter.ravel()**2
     radius = 19*np.sqrt(1 - (p2/1083)**(1/5))
 

@@ -80,7 +80,7 @@ theorem bond_error {f g : Point → ℂ} {e : ℝ} (he : 0 ≤ e)
     ring]
   exact bond_bound he hf x
 
-private theorem well_diff (r s : ℝ) (hr : |r-361| ≤ 312) (hs : |s-361| ≤ 312) :
+theorem well_diff (r s : ℝ) (hr : |r-361| ≤ 312) (hs : |s-361| ≤ 312) :
     |LayeredWellProduct.well r-LayeredWellProduct.well s| ≤ 9*|r-s| := by
   let x := r-361
   let y := s-361
@@ -110,7 +110,7 @@ private theorem well_diff (r s : ℝ) (hr : |r-361| ≤ 312) (hs : |s-361| ≤ 3
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hp (abs_nonneg _)) (by positivity)
     _ ≤ _ := by nlinarith only [abs_nonneg (r-s)]
 
-private theorem well_bound (r : ℝ) (hr : |r-361| ≤ 312) :
+theorem well_bound (r : ℝ) (hr : |r-361| ≤ 312) :
     |LayeredWellProduct.well r| ≤ 550 := by
   unfold LayeredWellProduct.well
   rw [abs_div, abs_mul, abs_pow, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3),
