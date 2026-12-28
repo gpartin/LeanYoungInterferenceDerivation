@@ -505,3 +505,96 @@ the nonlinear flight and limit estimates for the illuminated source
 terms against the signed receiver. The crossing-bond input is a live
 boundary trace and needs its own convergence argument. The four-way
 live classification remains open.
+
+### Bounding the live transverse field
+
+Discovery starts at `88ac85f54f1487a1bf0a2f59de8dcdf4598ffc3b`
+with C19Core `c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`.
+`LayeredWall.next_is_native` and `FixedScaleWall.flight_is_native`
+fix the exact complex update and the one-packet launch.
+`LayeredRotation.weighted_energy_drift` retains the moving reference
+operator's work. `LayeredFlightBudget.replay_enclosure` requires
+a checked reference and a finite native horizon. The Core
+`region_centered_energy_balance` is for the gauge step and
+`FlatClock.positionVariation` identifies the flat action variation.
+Neither provides an unforced, conserved, coercive bound for this
+illuminated discrete flight. The older `SlitRunaway` counterexample
+uses a different preparation and time step.
+
+The pointwise pass gate is a finite bound independent of refinement
+through all native layers used by the original fixed measured screen.
+Test the natural centered energy and its drift in the exact V3.7
+step. Also retain the time sum of spatial norms in
+`ExteriorStability.forced_depth_bound`. This allows a separate
+receiver argument that asks for a mean-square or energy budget when
+pointwise control is unavailable. Test against the same live fields,
+wall and raw screen. A growing native-time bound, a finite grid peak,
+or a conditional receiver bound does not pass the requested uniform
+pointwise gate.
+
+Use `FixedScaleWall.AxiallyBalanced` and
+`FixedScaleScreen.periodic_load_is_native` to test the sign of the
+scalar transverse stiffness about the dark equilibrium. The
+reference calculation retains the native C19 bonds. Its purpose is
+to distinguish a negative dark scalar stiffness from work generated
+by the live density and coupled area channels.
+
+#### Result
+
+`DarkTransverseReference.dark_scalar_stiffness_nonnegative`
+expresses the scalar transverse stiffness of the balanced dark
+wall as a sum of positive weighted C19 bond squares. The axial
+balance cancels the possibly negative local well contribution in
+this form. The statement concerns the prepared axial profile.
+The illuminated dynamics include time-dependent density and the
+coupled area term.
+
+`LiveChiEnergy.live_centered_energy_balance` gives the exact
+one-update work defect for the position energy averaged over
+adjacent layers plus their finite-difference kinetic energy.
+`centered_energy_is_not_conserved` proves an increase even on a
+homogeneous near-vacuum step. `homogeneous_escape` certifies
+unbounded amplitude growth for a separate homogeneous large-data
+trajectory of the same centered map. This rules out a blanket
+amplitude estimate for all data from the restoring sign or from
+conservation of that centered expression. It leaves the one-packet
+flight question open.
+
+`raw_drive_accumulated_l2` keeps the time sum of spatial norms all
+the way to the original cut-71 raw detector. With a uniform bound
+on centered energy averaged over the simulated sites and updates,
+`dark_component_vanishes_of_live_energy_budget` removes the dark
+startup part of the restoring channel there. The theorem retains
+the actual live transverse multiplier. The needed budget permits
+concentrated peaks and can also follow from a bound on the
+accumulated work defect in `live_energy_budget_of_work`.
+`restoring_limit_iff_illuminated_of_live_energy_budget` gives the
+resulting exact criterion for the full restoring limit.
+
+The same-history numerical amplitude audit keeps the live layered
+wall, one launch and the original raw detector. Its samples use
+double precision.
+
+| Refinement | Global peak transverse χ | Exterior space-time RMS transverse χ | First-dark raw power relative to center |
+|---|---:|---:|---:|
+| 1 | 0.09015 | 0.00467 | 1.773% |
+| 2 | 14.37982 | 0.02449 | 1.136% |
+
+At refinement 2, the global peak occurs at base depth 62 on
+update 13,807, inside cut 71. The exterior peak is 4.35356 at
+base depth 71.5 on update 13,401. Both are later than the last
+nonzero receiver weights over the tested offsets. The wall already
+exceeds transverse amplitude 1 on update 9,562, so deleting only
+late source times does not supply a small wall bound. Sampled
+centered energy per site moved from 1496.8065 to 1496.8065
+at refinement 1 and from 1498.4104 to 1498.0793 at refinement 2.
+These are finite-grid diagnostics.
+
+The uniform pointwise bound for the actual live family and its
+uniform energy/work budget remain open. At this raw screen,
+only the startup piece of the restoring contribution has the
+conditional vanishing proof above. The crossing-bond drive is
+dominant in the two numerical flights. Its limit and the limits
+of the illuminated restoring, matter and reciprocal-area
+drives remain open. The four original terms are still all
+retained in the exact screen formula.

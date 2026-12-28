@@ -450,10 +450,11 @@ private theorem masked_force_norm (s : FixedScaleWall.Factor) (cut : ℤ) (f : T
         nlinarith only [hnon]
   exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
 
-theorem scalar_screen_trace (s : FixedScaleWall.Factor) (y : ℤ) (f : ℕ → Tile s → ℝ)
-    (R : ℝ) (hR : 0 ≤ R) (hf : ∀ n x, |f n x| ≤ R) (n : ℕ) :
+theorem scalar_screen_trace_accumulated (s : FixedScaleWall.Factor) (y : ℤ)
+    (f : ℕ → Tile s → ℝ) (n : ℕ) :
     (∑ i ∈ offsets s, |scalarFlight s 71 f (n+1)
-      (tilePoint s (y*(s : ℤ)+i, 170*(s : ℤ)))|) ≤ 6000*(s : ℝ)^2*(n : ℝ)*LayeredWall.h*R := by
+      (tilePoint s (y*(s : ℤ)+i, 170*(s : ℤ)))|) ≤
+      20*(s : ℝ)*LayeredWall.h*(∑ j ∈ Finset.range n, ‖maskedForce s 71 (f j)‖) := by
   let u := scalarFlight s 71 f
   have hp (j : ℕ) : (u (j+2)-u (j+1))-(u (j+1)-u j) =
       LayeredWall.h^2 • maskedForce s 71 (f j)-tileOperator s 71 (u (j+1)) := by
@@ -476,20 +477,27 @@ theorem scalar_screen_trace (s : FixedScaleWall.Factor) (y : ℤ) (f : ℕ → T
   have hmul : ((offsets s).card : ℝ)*(depthSteps s : ℝ) ≤ (20*(s : ℝ))^2 := by
     have hh := mul_le_mul (offsets_card s) hD (by positivity) (by positivity)
     nlinarith only [hh, sq_nonneg (s : ℝ)]
-  have hsum : (∑ j ∈ Finset.range n, ‖maskedForce s 71 (f j)‖) ≤ (n : ℝ)*(300*(s : ℝ)*R) := by
-    have hh := Finset.sum_le_sum (s := Finset.range n) (fun j _ => masked_force_norm s 71 (f j) R hR (hf j))
-    simpa using hh
-  have hE' : edgePair (0,1) (u (n+1)) (u (n+1)) ≤
-      LayeredWall.h^2*((n : ℝ)*(300*(s : ℝ)*R))^2 := by
-    exact hE.trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => norm_nonneg _) hsum 2) (sq_nonneg _))
   apply (sq_le_sq₀ (Finset.sum_nonneg fun _ _ => abs_nonneg _) (by
     have : 0 ≤ LayeredWall.h := by norm_num [LayeredWall.h]
     positivity)).mp
   refine htrace.trans ?_
   calc
-    _ ≤ (20*(s : ℝ))^2*(LayeredWall.h^2*((n : ℝ)*(300*(s : ℝ)*R))^2) :=
-      mul_le_mul hmul hE' (edge_nonneg _ _) (sq_nonneg _)
+    _ ≤ (20*(s : ℝ))^2*(LayeredWall.h^2*(∑ j ∈ Finset.range n, ‖maskedForce s 71 (f j)‖)^2) :=
+      mul_le_mul hmul hE (edge_nonneg _ _) (sq_nonneg _)
+    _ = _ := by ring
+
+theorem scalar_screen_trace (s : FixedScaleWall.Factor) (y : ℤ) (f : ℕ → Tile s → ℝ)
+    (R : ℝ) (hR : 0 ≤ R) (hf : ∀ n x, |f n x| ≤ R) (n : ℕ) :
+    (∑ i ∈ offsets s, |scalarFlight s 71 f (n+1)
+      (tilePoint s (y*(s : ℤ)+i, 170*(s : ℤ)))|) ≤
+      6000*(s : ℝ)^2*(n : ℝ)*LayeredWall.h*R := by
+  have hsum : (∑ j ∈ Finset.range n, ‖maskedForce s 71 (f j)‖) ≤ (n : ℝ)*(300*(s : ℝ)*R) := by
+    have hh := Finset.sum_le_sum (s := Finset.range n) (fun j _ => masked_force_norm s 71 (f j) R hR (hf j))
+    simpa using hh
+  have htime : 0 ≤ LayeredWall.h := by norm_num [LayeredWall.h]
+  calc
+    _ ≤ _ := (scalar_screen_trace_accumulated s y f n).trans
+      (mul_le_mul_of_nonneg_left hsum (by positivity))
     _ = _ := by ring
 
 private theorem weight_le (s : FixedScaleWall.Factor) (y : ℤ) (e : ℕ × Point) :
@@ -540,6 +548,118 @@ theorem screen_line_bound (s : FixedScaleWall.Factor) (y : ℤ) (f : ℕ → Til
   refine (Finset.sum_le_sum (fun i _ => joined_norm s 71 f (n+1) _)).trans ?_
   rw [Finset.sum_add_distrib]
   linarith only [h₁,h₂]
+
+/-- Unnormalized spatial Euclidean norm on the exact periodic sheet. -/
+def tileL2 (s : FixedScaleWall.Factor) (f : Tile s → ℂ) : ℝ :=
+  Real.sqrt (∑ x, ‖f x‖^2)
+
+theorem tileL2_nonneg (s : FixedScaleWall.Factor) (f : Tile s → ℂ) :
+    0 ≤ tileL2 s f := Real.sqrt_nonneg _
+
+theorem tileL2_sq (s : FixedScaleWall.Factor) (f : Tile s → ℂ) :
+    (tileL2 s f)^2 = ∑ x, ‖f x‖^2 :=
+  Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+
+theorem tileL2_mul_le (s : FixedScaleWall.Factor) (a b : Tile s → ℂ) (A : ℝ)
+    (hA : 0 ≤ A) (ha : ∀ x, ‖a x‖ ≤ A) :
+    tileL2 s (fun x => a x*b x) ≤ A*tileL2 s b := by
+  apply (sq_le_sq₀ (tileL2_nonneg _ _) (mul_nonneg hA (tileL2_nonneg _ _))).mp
+  rw [tileL2_sq, mul_pow, tileL2_sq, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro x _
+  rw [norm_mul, mul_pow]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (ha x) _) (sq_nonneg _)
+
+private theorem masked_norm_le_tileL2 (s : FixedScaleWall.Factor) (f : Tile s → ℂ)
+    (w : Tile s → ℝ) (hw : ∀ x, |w x| ≤ ‖f x‖) : ‖maskedForce s 71 w‖ ≤ tileL2 s f := by
+  apply (sq_le_sq₀ (norm_nonneg _) (tileL2_nonneg _ _)).mp
+  rw [EuclideanSpace.real_norm_sq_eq, tileL2_sq]
+  apply Finset.sum_le_sum
+  intro x _
+  change (tileMask s 71 x*w x)^2 ≤ ‖f x‖^2
+  rcases tile_mask_binary s 71 x with hz | ho
+  · simpa only [hz, zero_mul, zero_pow (by decide : 2 ≠ 0)] using sq_nonneg ‖f x‖
+  · rw [ho, one_mul, ← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (hw x) _
+
+theorem screen_line_l2_bound (s : FixedScaleWall.Factor) (y : ℤ)
+    (f : ℕ → Tile s → ℂ) (n : ℕ) :
+    (∑ x ∈ detectorSites s y, ‖response (depthMask s 71) (tileSource s 71 f) n x‖) ≤
+      40*(s : ℝ)*LayeredWall.h*(∑ j ∈ Finset.range n, tileL2 s (f j)) := by
+  classical
+  have hi : Set.InjOn (fun i : ℤ => (y*(s : ℤ)+i,170*(s : ℤ))) ↑(offsets s) := by
+    intro a _ b _ h
+    exact add_left_cancel (congrArg Prod.fst h)
+  change (∑ x ∈ (offsets s).image _, _) ≤ _
+  rw [Finset.sum_image (fun a ha b hb h => hi ha hb h)]
+  simp_rw [tile_response_is_native]
+  have h₁ := scalar_screen_trace_accumulated s y (fun j z => (f j z).re) n
+  have h₂ := scalar_screen_trace_accumulated s y (fun j z => (f j z).im) n
+  have hr : (∑ j ∈ Finset.range n, ‖maskedForce s 71 (fun z => (f j z).re)‖) ≤
+      ∑ j ∈ Finset.range n, tileL2 s (f j) :=
+    Finset.sum_le_sum fun j _ => masked_norm_le_tileL2 s (f j) _ (fun x => Complex.abs_re_le_norm _)
+  have hm : (∑ j ∈ Finset.range n, ‖maskedForce s 71 (fun z => (f j z).im)‖) ≤
+      ∑ j ∈ Finset.range n, tileL2 s (f j) :=
+    Finset.sum_le_sum fun j _ => masked_norm_le_tileL2 s (f j) _ (fun x => Complex.abs_im_le_norm _)
+  have ht : 0 ≤ 20*(s : ℝ)*LayeredWall.h := by norm_num [LayeredWall.h]
+  have h₃ := mul_le_mul_of_nonneg_left hr ht
+  have h₄ := mul_le_mul_of_nonneg_left hm ht
+  refine (Finset.sum_le_sum (fun i _ => joined_norm s 71 f (n+1) _)).trans ?_
+  rw [Finset.sum_add_distrib]
+  linarith only [h₁,h₂,h₃,h₄]
+
+def receiverWorkConstant : ℝ := 40*7016*LayeredWall.h^2
+
+/-- Only the cumulative spatial norm through the receiver horizon
+enters this bound. Isolated large samples need not obey a uniform
+pointwise cap. -/
+theorem raw_drive_accumulated_l2 (s : FixedScaleWall.Factor) (y : ℤ)
+    (f : ℕ → Tile s → ℂ) :
+    ‖driveRecord s y (depthMask s 71) (tileSource s 71 f)‖ ≤
+      receiverWorkConstant*(∑ j ∈ Finset.range (7015*(s : ℕ)), tileL2 s (f j)) := by
+  let N : ℕ := 7015*(s : ℕ)
+  let S : ℝ := ∑ j ∈ Finset.range N, tileL2 s (f j)
+  let K : ℝ := LayeredWall.h/(s : ℝ)^2*(40*(s : ℝ)*LayeredWall.h*S)
+  have hs : (s : ℝ) ≠ 0 := by exact_mod_cast s.ne_zero
+  have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ => tileL2_nonneg _ _
+  have htime : 0 ≤ LayeredWall.h := by norm_num [LayeredWall.h]
+  have hnorm (n : ℕ) (hn : n ∈ Finset.range (N+1)) :
+      ‖∑ x ∈ detectorSites s y, detectorWeight s y (n,x)*
+        response (depthMask s 71) (tileSource s 71 f) n x‖ ≤ K := by
+    have hnN : n ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
+    have hsum : (∑ j ∈ Finset.range n, tileL2 s (f j)) ≤ S :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hnN)
+        (fun j _ _ => tileL2_nonneg _ _)
+    refine (norm_sum_le _ _).trans ?_
+    unfold K
+    calc
+      _ ≤ ∑ x ∈ detectorSites s y, LayeredWall.h/(s : ℝ)^2*
+          ‖response (depthMask s 71) (tileSource s 71 f) n x‖ := by
+        apply Finset.sum_le_sum
+        intro x _
+        rw [norm_mul]
+        exact mul_le_mul_of_nonneg_right (weight_le s y (n,x)) (norm_nonneg _)
+      _ ≤ _ := by
+        rw [← Finset.mul_sum]
+        exact mul_le_mul_of_nonneg_left ((screen_line_l2_bound s y f n).trans
+          (mul_le_mul_of_nonneg_left hsum (by positivity))) (by positivity)
+  have hN : (N : ℝ) = 7015*(s : ℝ) := by simp [N]
+  have hs₁ : 1 ≤ (s : ℝ) := by exact_mod_cast (show 1 ≤ (s : ℕ) from s.pos)
+  unfold driveRecord referenceRecord detectorEvents
+  change ‖∑ e ∈ Finset.range (N+1) ×ˢ detectorSites s y,
+    detectorWeight s y e*response (depthMask s 71) (tileSource s 71 f) e.1 e.2‖ ≤ _
+  rw [Finset.sum_product]
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    _ ≤ ∑ _ ∈ Finset.range (N+1), K := Finset.sum_le_sum hnorm
+    _ = ((N : ℝ)+1)*K := by simp
+    _ ≤ (7016*(s : ℝ))*K := by
+      apply mul_le_mul_of_nonneg_right _ (by unfold K; positivity)
+      linarith only [hN, hs₁]
+    _ = _ := by
+      unfold K receiverWorkConstant
+      field_simp
+      rfl
 
 def screenStabilityConstant : ℝ := 12000*7016*7015*LayeredWall.h^2
 

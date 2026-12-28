@@ -5,12 +5,63 @@ import json
 import time
 
 import numpy as np
-from numba import config, set_num_threads
+from numba import config, njit, prange, set_num_threads
 from scipy.sparse import coo_matrix
 from scipy.fft import next_fast_len
 
 from layered_wall_adjoint_probe import compiled_step_into, verify
 from live_slit_wall_comparison import balance_chi, projected_difference, well
+
+
+@njit(parallel=True)
+def transverse_receipt(now, cut):
+    squared = 0.0
+    peak = 0.0
+    peak_exterior = 0.0
+    for x in prange(now.shape[1]):
+        for y in range(now.shape[2]):
+            v = now[3, x, y, 0]
+            density = v.real*v.real+v.imag*v.imag
+            peak = max(peak, density)
+            if x >= cut:
+                squared += density
+                peak_exterior = max(peak_exterior, density)
+    return peak, peak_exterior, squared
+
+
+def position_energy_per_site(q):
+    p, b, c, v = q[..., 0]
+    matter = abs(p)**2+abs(b)**2
+    clock = abs(c)**2+abs(v)**2
+    w = c*b-v*p
+    energy = np.mean((clock-361)**6/(4*19**8)+clock*matter/2+matter**2/4)
+    for dx, dy, weight in ((1, 0, 4), (0, 1, 4), (1, 1, 1), (1, -1, 1)):
+        shift = (dx, dy)
+        energy += weight*np.mean(abs(c-np.roll(c, shift, axis=(0, 1)))**2 +
+                                 abs(v-np.roll(v, shift, axis=(0, 1)))**2 +
+                                 abs(w-np.roll(w, shift, axis=(0, 1)))**2/361)
+    return energy
+
+
+def centered_energy_per_site(old, now, step):
+    kinetic = np.mean(np.sum(abs(now-old)**2, axis=0))/(2*step**2)
+    return kinetic+(position_energy_per_site(old)+position_energy_per_site(now))/2
+
+
+def peak_sample(now, dark_radius, scale, n, cut=0):
+    signal = now[3, cut:, :, 0]
+    i, j = np.unravel_index(np.argmax(abs(signal)), signal.shape)
+    i += cut
+    local = now[:, i, j, 0]
+    transverse = abs(local[3])
+    matter = abs(local[0])**2+abs(local[1])**2
+    clock = abs(local[2])**2+transverse**2
+    return {
+        "updates": n, "depth": i/scale, "offset": (j-now.shape[2]//2)/scale,
+        "transverse_chi": transverse, "axial_chi": abs(local[2]), "axial_psi": abs(local[0]),
+        "transverse_psi": abs(local[1]), "dark_radius": dark_radius[i, j],
+        "matter_load_abs": matter*transverse, "restoring_load_abs": abs(well(clock))*transverse,
+    }
 
 
 def balance_reflected_wall(matter, scale):
@@ -112,7 +163,7 @@ def propagate_exit_history(readings, distance, step):
 
 
 def run(scale, threads, density_preserving=False, step=1/128, exit_probe=False,
-        transfer_probe=False, broadband_probe=False):
+        transfer_probe=False, broadband_probe=False, amplitude_audit=False):
     set_num_threads(min(threads, config.NUMBA_NUM_THREADS))
     verify()
     old, now, velocity, omega, receipt = prepare(scale, step, density_preserving)
@@ -141,8 +192,34 @@ def run(scale, threads, density_preserving=False, step=1/128, exit_probe=False,
         stop_updates = 7015*scale
     if broadband_probe:
         exit_history = np.empty((stop_updates+1, now.shape[2]), dtype=np.complex128)
+    max_signal = 0.0
+    max_exterior = 0.0
+    exterior_power_sum = 0.0
+    energy_samples = []
+    onsets = []
+    thresholds = iter((0.1, 1.0, 5.0, 10.0))
+    threshold = next(thresholds, None)
+    signal_peak = None
+    exterior_peak = None
+    if amplitude_audit:
+        dark_radius = abs(now[2, :, :, 0])
     start = time.perf_counter()
     for n in range(stop_updates+1):
+        if amplitude_audit:
+            cut = 71*scale
+            peak, peak_exterior, exterior_power = transverse_receipt(now, cut)
+            if peak > max_signal:
+                signal_peak = peak_sample(now, dark_radius, scale, n)
+                max_signal = peak
+            if peak_exterior > max_exterior:
+                exterior_peak = peak_sample(now, dark_radius, scale, n, cut=cut)
+                max_exterior = peak_exterior
+            while threshold is not None and peak >= threshold**2:
+                onsets.append({"threshold": threshold, **signal_peak})
+                threshold = next(thresholds, None)
+            exterior_power_sum += exterior_power
+            if n % (1000*scale) == 0 or n == stop_updates:
+                energy_samples.append([n, centered_energy_per_site(old, now, step)])
         t = step*n
         phase = (step/scale)*np.exp(1j*omega*t)
         if record_exit:
@@ -162,6 +239,18 @@ def run(scale, threads, density_preserving=False, step=1/128, exit_probe=False,
                 raise ArithmeticError("The illuminated native trajectory left the finite field range.")
             print(json.dumps({"phase": "evolving", "scale": scale, "updates": n,
                               "seconds": time.perf_counter()-start}), flush=True)
+    if amplitude_audit:
+        cells = (now.shape[1]-71*scale)*now.shape[2]
+        print(json.dumps({
+            "phase": "amplitude-audit", "scale": scale, "updates": stop_updates,
+            "peak_transverse_amplitude": np.sqrt(max_signal),
+            "peak_exterior_amplitude": np.sqrt(max_exterior),
+            "global_peak_sample": signal_peak, "exterior_peak_sample": exterior_peak,
+            "threshold_crossings": onsets,
+            "exterior_spacetime_rms": np.sqrt(exterior_power_sum/(cells*(stop_updates+1))),
+            "centered_energy_per_site_samples": energy_samples,
+            "seconds": time.perf_counter()-start,
+        }), flush=True)
     if exit_probe:
         lateral = np.arange(now.shape[2])-now.shape[2]//2
         left = 2*abs(lateral+12*scale) < 11*scale
@@ -230,6 +319,8 @@ if __name__ == "__main__":
     parser.add_argument("--scale", type=int, required=True)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--density-preserving-launch", action="store_true")
+    parser.add_argument("--amplitude-audit", action="store_true",
+                        help="Track live transverse amplitude and centered energy on the same flight.")
     probe = parser.add_mutually_exclusive_group()
     probe.add_argument("--exit-probe", action="store_true",
                        help="Read two raw exit planes of the same live history.")
@@ -241,4 +332,5 @@ if __name__ == "__main__":
     if args.scale < 1 or args.threads < 1:
         parser.error("Use positive scales and thread counts.")
     run(args.scale, args.threads, args.density_preserving_launch,
-        exit_probe=args.exit_probe, transfer_probe=args.transfer_probe, broadband_probe=args.broadband_probe)
+        exit_probe=args.exit_probe, transfer_probe=args.transfer_probe, broadband_probe=args.broadband_probe,
+        amplitude_audit=args.amplitude_audit)
