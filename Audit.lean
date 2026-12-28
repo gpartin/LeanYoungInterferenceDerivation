@@ -5,6 +5,8 @@ import LeanYoungInterferenceDerivation
 #check YoungInterference.bright_dark_live
 #check YoungInterference.ExteriorScreen.causalSum
 #check YoungInterference.ScreenSourceLimits.raw_drive_as_measured_impulses
+#check YoungInterference.ScreenSourceLimits.native_chi_density_step
+#check YoungInterference.ScreenDensityLimit.raw_screen_from_weak_density
 
 #print axioms YoungInterference.Native.variational_history
 #print axioms YoungInterference.Native.launched_derivative
@@ -242,3 +244,24 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.ScreenSourceLimits.chi_density_bond_rule
 #print axioms YoungInterference.ScreenSourceLimits.chi_density_time_rule
 #print axioms YoungInterference.ScreenSourceLimits.native_chi_density_step
+#print axioms YoungInterference.ScreenDensityLimit.density_balance_solves_for_load
+#print axioms YoungInterference.ScreenDensityLimit.local_potential_from_density
+#print axioms YoungInterference.ScreenDensityLimit.balanceSource_eq_potential
+#print axioms YoungInterference.ScreenDensityLimit.screen_potential_from_density
+#print axioms YoungInterference.ScreenDensityLimit.raw_screen_from_density
+#print axioms YoungInterference.ScreenDensityLimit.restoring_limit_from_density
+#print axioms YoungInterference.ScreenDensityLimit.density_balance_source_split
+#print axioms YoungInterference.ScreenDensityLimit.temporal_density_at_raw_receiver
+#print axioms YoungInterference.ScreenDensityLimit.raw_screen_from_weak_density
+#print axioms YoungInterference.ScreenDensityLimit.seed_at_launch_center
+#print axioms YoungInterference.ScreenDensityLimit.first_axial_kick
+#print axioms YoungInterference.ScreenDensityLimit.well_positive_gap
+#print axioms YoungInterference.ScreenDensityLimit.launchGap_pos
+#print axioms YoungInterference.ScreenDensityLimit.first_axial_kick_lower
+#print axioms YoungInterference.ScreenDensityLimit.no_common_continuous_launch_value
+#print axioms YoungInterference.ScreenDensityLimit.no_continuous_launch_reference
+#print axioms YoungInterference.DarkExteriorDecay.box_force_bound
+#print axioms YoungInterference.DarkExteriorDecay.dark_dent_load
+#print axioms YoungInterference.DarkExteriorDecay.scaled_dark_well_bound
+#print axioms YoungInterference.DarkExteriorDecay.scaled_dark_well_vanishes
+#print axioms YoungInterference.DarkExteriorDecay.dark_well_vanishes_at_screen

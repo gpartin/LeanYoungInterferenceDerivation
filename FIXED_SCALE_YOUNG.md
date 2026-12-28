@@ -342,3 +342,104 @@ The missing implication is uniform control of the propagated native
 sources at cut 71 over the full interval as the pitch shrinks,
 including weak limits of the radial density and increment balance.
 The stage remains open for the requested zero/nonzero classification.
+
+### Density balance at the same receiver
+
+Discovery starts at `bae9128dcadfd90db88d5371c353bc8a257ee60e`
+with the same C19Core pin `c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`.
+The providers are `ScreenSourceLimits.native_chi_density_step`,
+`ExteriorScreen.driveRecord_add` and `raw_screen_from_live_forces`.
+The launch uses the two original `FixedScaleWall.start` layers and
+`FixedScaleWall.AxiallyBalanced`. The balanced dark preparation only
+balances the axial field. Its definition does not balance the extra
+density of the incoming wave. The Core smooth-reference convergence
+route requires a common reference over the interval and cannot
+assume the launch has that regularity.
+
+The pass gate is a zero or nonzero limit for each of the four original
+contributions at the fixed depth-71 cut and carrier-scaled screen.
+Use the density balance with the complex transverse χ readout to
+replace the local potential load by signed density differences,
+squared increments and reciprocal area work before the receiver is
+applied. Analyze the original launch for any rapid density response
+that remains as measured time steps shrink. No independent source,
+frozen wall, altered launch or matched-shot subtraction enters this
+gate. A finite-grid identity, a conditional limit or an initial-time
+obstruction alone cannot pass the full screen gate.
+
+The receiver's temporal transfer uses `ExteriorScreen.causalSum` and
+`ScreenSourceLimits.raw_drive_as_measured_impulses`. Move the centered
+second difference off the density and onto the exact retarded test,
+including its live signal-to-density multiplier. Carry both boundary
+terms through the summation so the launch contribution can be checked
+from the original upstream seed.
+
+The dark preparation also has a separate static estimate. Use the
+exact `FixedScaleWall.AxiallyBalanced` relation in material-free
+squares and a quadratic barrier on the native C19 stencil. The
+comparison argument in `LayeredWall.axial_comparison` is for the
+original fixed tile. The new barrier needs increasing material-free
+radius and addresses the initial axial coefficient only. The
+illuminated χ density balance remains the source of the live load.
+
+`ScreenDensityLimit.raw_screen_from_weak_density` retains the
+crossing-bond and direct reciprocal-area amplitudes. It replaces the
+sum of the matter and restoring amplitudes with a test of the native
+χ density balance. The complex multiplier is the transverse χ
+component divided by the total squared χ density, restricted to the
+original exterior. At zero density both potential loads vanish
+exactly. The signed balance contains the second time difference and
+C19 bond load of total density, squared time and bond increments,
+and radial area work. Time summation by parts moves the centered
+differences onto the carrier-weighted retarded test including the
+live multiplier. The original upstream-only seed eliminates the
+initial exterior flux. The terminal term is retained. All inputs use
+one live wall and one incoming wave.
+
+The exact launch changes the squared χ density by (1/400) at the
+center of the one incoming packet. `no_continuous_launch_reference`
+proves that the two axial samples at launch and one measured time
+step later cannot both approach any continuous reference at launch.
+The proof uses a positive mesh-independent native kick bound of
+about 4.61e-28. This tiny bound is enough to rule out that specific
+strong convergence argument. It is upstream of the wall and says
+nothing by itself about the weak screen limit.
+
+Run the `--density-balance` option of
+`experiments/layered_fixed_scale_sources.py` to read the five signed
+pieces of the potential pair from the same history. Their complex
+sum can be compared with the original matter-plus-restoring pair.
+
+| Potential-balance piece | Center amplitude at 390 × 224 | Center amplitude at 780 × 448 |
+| --- | ---: | ---: |
+| Density time difference | 4.07e-6 | 6.67e-6 |
+| Density C19 bond load | 3.16e-3 | 1.17e-3 |
+| Temporal strain | 1.50e-6 | 1.28e-6 |
+| Bond strain | 9.48e-4 | 5.16e-5 |
+| Radial area work | 3.80e-12 | 2.92e-15 |
+
+These are magnitudes of complex amplitudes in the original
+detector units at cut 71. The signed sum matches the original
+potential pair within 5.69e-16 across all five sampled offsets.
+The density C19 bond load is the largest piece on both grids.
+Its amplitude falls with refinement, while the temporal density
+piece grows slightly and stays much smaller. These finite runs
+give no vanishing or nonzero limit.
+
+`DarkExteriorDecay.dark_well_vanishes_at_screen` proves that the
+axial restoring coefficient of the balanced dark startup goes to
+zero along the full refinement family at the screen, even with
+the inverse-pitch-squared scaling. The barrier is applied twice.
+The first application shrinks the cap on a material-free inner
+square. The second uses that smaller cap to bound the scaled
+fifth-power force. This result concerns the initial axial profile
+at the screen row, before illumination affects it. It cannot
+discard the restoring signal produced during propagation.
+
+The exact balance fixes what would be needed for the original
+four-way classification. The signed propagated density and strain
+terms, their receiver weights and terminal flux, and the live
+crossing-bond trace must have controlled limits. The individual
+matter and direct reciprocal-area limits also need estimates from
+the native illuminated state. The strong limit at launch is ruled
+out as a proof route. The signed weak receiver route is open.

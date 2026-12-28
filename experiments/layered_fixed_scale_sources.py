@@ -12,19 +12,32 @@ from layered_wall_adjoint_probe import compiled_step_into, difference_at, square
 
 
 @njit(parallel=True)
-def advance_channels(old, now, target, live, area, cut, step):
+def store_chi_density(live, density):
+    for i in prange(density.shape[0]):
+        for j in range(density.shape[1]):
+            density[i, j, 0] = square_abs(live[2, i, j, 0])+square_abs(live[3, i, j, 0])
+
+
+@njit(inline="always")
+def chi_difference_sq(a, b, i, j, x, y):
+    return (square_abs(a[2, i, j, 0]-b[2, x, y, 0]) +
+            square_abs(a[3, i, j, 0]-b[3, x, y, 0]))
+
+
+@njit(parallel=True)
+def advance_channels(old, now, target, before, live, after, area, density, cut, step):
     nx, ny = area.shape[:2]
-    for j in prange(ny):
-        left = (j-1) % ny
-        right = (j+1) % ny
-        for i in range(cut, nx):
-            up, down = i-1, (i+1) % nx
+    for i in prange(cut, nx):
+        up, down = i-1, (i+1) % nx
+        for j in range(ny):
+            left, right = (j-1) % ny, (j+1) % ny
             signal = live[3, i, j, 0]
             p = live[0, i, j, 0]
             matter = -(square_abs(p)+square_abs(live[1, i, j, 0]))*signal
             defect = square_abs(live[2, i, j, 0])+square_abs(signal)-361
             well = -3*defect**5*signal/19**8
-            reciprocal = 2*p.conjugate()*difference_at(area, i, j, 0, up, down, left, right)/361
+            g = difference_at(area, i, j, 0, up, down, left, right)
+            reciprocal = 2*p.conjugate()*g/361
             interface = 0j
             if i == cut or i == nx-1:
                 neighbor = up if i == cut else down
@@ -33,9 +46,32 @@ def advance_channels(old, now, target, live, area, cut, step):
             for k, drive in enumerate((interface, matter, well, reciprocal)):
                 spring = difference_at(now[k], i, j, 0, up, down, left, right)
                 target[k, i, j, 0] = 2*now[k, i, j, 0]-old[k, i, j, 0]+step**2*(drive-2*spring)
+            if now.shape[0] == 4:
+                continue
+            r = density[i, j, 0]
+            gain = signal/r if r > 0 else 0j
+            a = square_abs(before[2, i, j, 0])+square_abs(before[3, i, j, 0])
+            b = square_abs(after[2, i, j, 0])+square_abs(after[3, i, j, 0])
+            d_time = (b-2*r+a)/(2*step**2)
+            d_bonds = difference_at(density, i, j, 0, up, down, left, right)
+            increments = (chi_difference_sq(after, live, i, j, i, j) +
+                          chi_difference_sq(before, live, i, j, i, j))/(2*step**2)
+            bond_strain = 4*(chi_difference_sq(live, live, i, j, up, j) +
+                             chi_difference_sq(live, live, i, j, down, j) +
+                             chi_difference_sq(live, live, i, j, i, left) +
+                             chi_difference_sq(live, live, i, j, i, right))
+            bond_strain += (chi_difference_sq(live, live, i, j, up, left) +
+                            chi_difference_sq(live, live, i, j, up, right) +
+                            chi_difference_sq(live, live, i, j, down, left) +
+                            chi_difference_sq(live, live, i, j, down, right))
+            radial = (2*(signal.conjugate()*p.conjugate() -
+                         live[2, i, j, 0].conjugate()*live[1, i, j, 0].conjugate())*g/361).real
+            for k, drive in enumerate((d_time, d_bonds, -increments, bond_strain, -radial), 4):
+                spring = difference_at(now[k], i, j, 0, up, down, left, right)
+                target[k, i, j, 0] = 2*now[k, i, j, 0]-old[k, i, j, 0]+step**2*(gain*drive-2*spring)
 
 
-def run(scale, cut, threads):
+def run(scale, cut, threads, density_balance):
     set_num_threads(min(threads, config.NUMBA_NUM_THREADS))
     verify()
     step = 1/128
@@ -43,9 +79,11 @@ def run(scale, cut, threads):
     print(json.dumps({"phase": "prepared", "cut": cut, **receipt}), flush=True)
     spare = np.empty_like(now)
     area = np.empty_like(now[0])
-    channel_old = np.zeros_like(now)
-    channel_now = np.zeros_like(now)
-    channel_spare = np.zeros_like(now)
+    count = 9 if density_balance else 4
+    density = np.empty(area.shape, dtype=np.float64)
+    channel_old = np.zeros((count, *area.shape), dtype=now.dtype)
+    channel_now = np.zeros_like(channel_old)
+    channel_spare = np.zeros_like(channel_old)
     offsets = np.array([0, 18, 19, 20, 32])
     patch = np.arange(-(scale//2), scale//2+1)
     weights = np.ones(len(patch))/scale
@@ -54,7 +92,7 @@ def run(scale, cut, threads):
     sample_offsets = offsets[:, None]*scale+patch
     y = now.shape[2]//2+sample_offsets
     arrivals = (39*scale+np.hypot(100*scale, sample_offsets))/speed
-    records = np.zeros((5, *y.shape), dtype=np.complex128)
+    records = np.zeros((1+count, *y.shape), dtype=np.complex128)
     start = time.perf_counter()
     for n in range(7015*scale+1):
         time_at_step = n*step
@@ -65,13 +103,17 @@ def run(scale, cut, threads):
         if n == 7015*scale:
             break
         compiled_step_into(old, now, step, spare, area)
-        advance_channels(channel_old, channel_now, channel_spare, now, area, cut*scale, step)
+        if density_balance:
+            store_chi_density(now, density)
+        advance_channels(channel_old, channel_now, channel_spare,
+                         old, now, spare, area, density, cut*scale, step)
         old, now, spare = now, spare, old
         channel_old, channel_now, channel_spare = channel_now, channel_spare, channel_old
         if n % (2000*scale) == 0:
             print(json.dumps({"phase": "evolving", "scale": scale, "updates": n,
                               "seconds": time.perf_counter()-start}), flush=True)
-    raw, *channels = records @ weights
+    raw, *responses = records @ weights
+    channels = responses[:4]
     residual = np.max(abs(raw-np.sum(channels, axis=0)))
     if not np.isfinite(residual) or residual > 1e-9:
         raise ArithmeticError(f"The same-history source sum did not reconstruct the screen: {residual}.")
@@ -82,6 +124,17 @@ def run(scale, cut, threads):
         "sources": {name: [[z.real, z.imag] for z in channel]
                     for name, channel in zip(("interface", "matter", "restoring", "area"), channels)},
     }), flush=True)
+    if density_balance:
+        terms = responses[4:]
+        error = np.max(abs(np.sum(terms, axis=0)-channels[1]-channels[2]))
+        if not np.isfinite(error) or error > 1e-9:
+            raise ArithmeticError(f"The density balance did not reconstruct the two potential drives: {error}.")
+        names = ("density_time", "density_bonds", "temporal_strain", "bond_strain", "radial_area")
+        print(json.dumps({
+            "phase": "density", "scale": scale, "cut": cut,
+            "max_complex_residual": float(error),
+            "terms": {name: [[z.real, z.imag] for z in term] for name, term in zip(names, terms)},
+        }), flush=True)
 
 
 if __name__ == "__main__":
@@ -89,7 +142,8 @@ if __name__ == "__main__":
     parser.add_argument("--scale", type=int, required=True)
     parser.add_argument("--cut", type=int, choices=(71, 75), default=71)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--density-balance", action="store_true")
     args = parser.parse_args()
     if args.scale < 1 or args.threads < 1:
         parser.error("Use positive scales and thread counts.")
-    run(args.scale, args.cut, args.threads)
+    run(args.scale, args.cut, args.threads, args.density_balance)
