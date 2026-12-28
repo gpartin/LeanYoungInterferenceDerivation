@@ -109,6 +109,12 @@ actual detector record. [The escape proof](LeanYoungInterferenceDerivation/SlitR
 rules out a uniform density cap for the original discrete history.
 The direct slow-arrival detector has yet to resolve Young fringes.
 
+The [fixed-scale layered wall](FIXED_SCALE_YOUNG.md) is a separate live
+preparation with one incoming wave. Lean derives its exact unsubtracted
+screen response and the measured scaling of each exterior force.
+The numerical source attribution and the remaining continuum gate
+are recorded with that proof.
+
 ## Verify
 
 Run `python verify.py` with the pinned Lean toolchain in a standalone

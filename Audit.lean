@@ -3,6 +3,8 @@ import LeanYoungInterferenceDerivation
 #check LeanEinstein.Stage1.InfiniteDynamics.free
 #check YoungInterference.Native.history_lift
 #check YoungInterference.bright_dark_live
+#check YoungInterference.ExteriorScreen.causalSum
+#check YoungInterference.ScreenSourceLimits.raw_drive_as_measured_impulses
 
 #print axioms YoungInterference.Native.variational_history
 #print axioms YoungInterference.Native.launched_derivative
@@ -227,3 +229,16 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.ExteriorScreen.raw_power_from_live_forces
 #print axioms YoungInterference.ExteriorScreen.balanced_raw_screen
 #print axioms YoungInterference.ExteriorScreen.raw_limit_retains_each_contribution
+#print axioms YoungInterference.ScreenSourceLimits.measuredImpulse_unscales
+#print axioms YoungInterference.ScreenSourceLimits.raw_drive_as_measured_impulses
+#print axioms YoungInterference.ScreenSourceLimits.raw_drive_le_received_variation
+#print axioms YoungInterference.ScreenSourceLimits.raw_drive_vanishes_of_received_variation
+#print axioms YoungInterference.ScreenSourceLimits.measured_bulk_force_norms
+#print axioms YoungInterference.ScreenSourceLimits.well_load_with_vacuum_axial
+#print axioms YoungInterference.ScreenSourceLimits.matter_born_from_area
+#print axioms YoungInterference.ScreenSourceLimits.measured_well_load_lower
+#print axioms YoungInterference.ScreenSourceLimits.native_chi_tangential_step
+#print axioms YoungInterference.ScreenSourceLimits.native_chi_radial_step
+#print axioms YoungInterference.ScreenSourceLimits.chi_density_bond_rule
+#print axioms YoungInterference.ScreenSourceLimits.chi_density_time_rule
+#print axioms YoungInterference.ScreenSourceLimits.native_chi_density_step

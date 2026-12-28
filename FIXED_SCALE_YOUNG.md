@@ -244,3 +244,101 @@ predicted 1.803% at offset 19, versus 1.773% in the native history,
 with RMS 0.02305. Resolving the carrier bandwidth preserved the fringe
 but did not remove the profile discrepancy. A proof must still account
 for the departure from a free outgoing exterior and the finite detector.
+
+## Step 2. Survival of the screen sources
+
+Discovery at `85f6553` identified `ExteriorScreen.native_signal_step`,
+`raw_screen_from_live_forces`, and `cuts_agree` as the same-history
+providers. The C19Core pin is `c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`.
+`FixedScaleWall.sharp_front_has_interface_term` excludes treating the
+wall as a smooth profile through its material edge.
+`Refinement.residual_stability` treats translation-invariant propagation
+on a periodic torus, while the screen propagator restricts the spring
+to a cut exterior. The C19Core smooth-reference convergence bounds
+also require regularity estimates for a reference. Those estimates
+have not been established for this illuminated wall over a fixed
+carrier-scale interval. The workspace preflight reported missing
+checkouts and the public refresh could not resolve GitHub. The
+registered local inventory scan and declaration impact check ran.
+
+The gate is a zero or nonzero limit for each complex contribution at
+the fixed depth-71 cut and unchanged detector. The total alone is
+independent of the cut. The audit permits retarded propagation of
+sources read from the actual shot, and excludes frozen wall fields,
+injected outgoing waves, and subtraction of a sealed-wall shot.
+Independent grid evaluations are diagnostics. A zero measured at
+one resolution or the pointwise disappearance of a force is
+insufficient to certify its integrated screen limit.
+
+`ScreenSourceLimits.raw_drive_as_measured_impulses` rewrites the
+unchanged detector in measured units. Each exterior force is divided
+by the square of the carrier-chart pitch, and every centered spring
+impulse carries the compensating factor. The impulse uses the
+actual detector weights and all earlier source times.
+`raw_drive_vanishes_of_received_variation` gives a sufficient
+criterion using the propagated contributions. It need not be
+necessary because complex terms can cancel.
+
+`measured_bulk_force_norms` derives the three force scalings before
+reception. The matter load contains the full Ψ density, the restoring
+load contains the fifth power of the total squared χ density defect
+from 361, and the area load contains the actual product of Ψ with the
+C19 area bond load. Each is divided by pitch squared. Even an axial χ
+magnitude of 19 leaves a restoring load proportional to the eleventh
+power of the transverse magnitude. Also, the exact native
+update can generate Ψ at a previously empty site through the area
+load. A zero exterior Ψ seed cannot justify dropping the matter and
+area terms throughout the flight.
+
+The alternative to estimating the local restoring coefficient from
+site amplitudes is the exact χ radial and tangential split. The
+tangential equation cancels the two common on-site coefficients.
+The radial equation retains them and relates them to changes in total
+χ density, squared temporal and spatial χ increments, and reciprocal
+area work. This explains why convergence of a coarse χ density alone
+cannot remove the restoring term. The corresponding joint limit of
+these quantities for the illuminated wall is still required.
+
+The diagnostic runs the original live history and propagates its four
+sources forward through the exact exterior spring in floating-point
+arithmetic. It sends no signals back into the native history. The
+raw screen and source sum are compared as complex numbers. A
+disagreement would indicate a problem in the attribution algorithm.
+The comparison does not bound the native history's discretization or
+prove its continuum limit.
+
+```text
+python -B experiments/layered_fixed_scale_sources.py --scale 1
+python -B experiments/layered_fixed_scale_sources.py --scale 2
+python -B experiments/layered_fixed_scale_sources.py --scale 1 --cut 75
+```
+
+The center amplitudes below are magnitudes divided by the raw center
+amplitude of the same shot. Individual complex amplitudes add with
+their phases, so these ratios are not shares of screen power.
+
+| Grid | Cut | Crossing bonds | Matter density | χ restoring | Reciprocal area |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 390 × 224 | 71 | 1.00918 | 6.34e-11 | 0.05941 | 3.49e-11 |
+| 780 × 448 | 71 | 0.99990 | 6.05e-14 | 0.01942 | 3.78e-14 |
+| 390 × 224 | 75 | 0.99965 | 7.81e-18 | 0.00539 | 1.99e-19 |
+
+The sum agreed with the native complex readout within 1.43e-15 at
+offsets 0, 18, 19, 20 and 32 in all three runs.
+At offset 19 the restoring amplitude was 12.9% of the raw amplitude
+at the first resolution and 4.15% at twice the resolution, both at
+cut 71. Both Ψ-dependent contributions at the finer resolution are
+near the scale of the numerical reconstruction agreement.
+
+### Step 2 scope review
+
+The crossing-bond term dominates the tested screen amplitudes and the
+restoring term shrinks when the grid is refined. At the coarse
+resolution, moving the cut outward sharply reduces the separately
+propagated restoring term without changing the raw readout. Part of
+the interaction has entered the departure trace at the later cut.
+These observations do not certify that an individual limit exists.
+The missing implication is uniform control of the propagated native
+sources at cut 71 over the full interval as the pitch shrinks,
+including weak limits of the radial density and increment balance.
+The stage remains open for the requested zero/nonzero classification.
