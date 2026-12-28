@@ -777,3 +777,106 @@ observations and do not certify the limiting margin. The raw
 fringes survive all three tested grids, with a growing maximum
 complex defect. A vanishing received defect and a nonzero frozen
 Young profile in the full weak refinement remain open.
+
+## Live axial density compensation
+
+Discovery at owner `1b1356d1c54dde4bdce7ae1c01b3c5266be197f6`,
+Core `c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`, started with
+`native_well_source_split`, `first_axial_kick`, `well_positive_gap`,
+`raw_drive_as_measured_impulses`, and the existing live-to-frozen
+primitive identity. The first two split the dark coefficient and
+set the initial axial motion. They leave open whether the changing
+axial density cancels the density added by the single traveling wave
+and how that signed change propagates to the detector. Cached public
+results concern other preparations or local probes. Both shared
+preflight commands encountered the existing registry coverage gaps;
+the local owner declarations and the pinned Core were checked directly.
+
+The test uses the unchanged three-layer exact V3.7 live orbit and
+the original raw receiver at 100/9 wavelengths. At each native site
+and step, separate the resting coefficient, the contribution of the
+actual transverse wave with the initial axial density as baseline,
+and the axial density change of that same live state. Propagate
+each signed term through the original retarded exterior. Also
+measure the density balance at the actual detector sites. The
+comparison between forces is algebra within one history; the raw
+record comes directly from the live history. Exact cancellation
+requires preservation of the initial total χ density wherever
+the transverse wave is nonzero. An apparent cancellation at the
+receiver alone would not establish that local preservation. A
+finite-resolution measurement cannot establish a weak continuum
+limit or a translated pair of slit outputs.
+
+### Local density and signed restoring tone
+
+Let the initial axial density at a site be the dark density.
+The transverse term measures the native well change from adding
+the **actual** wave density to that baseline. The axial term
+measures the further native well change when the **actual** axial
+density is used. Multiplying both by the live wave and adding
+the initial well term produces the full V3.7 restoring force.
+`raw_screen_from_compensation` propagates the resulting terms
+through the exact cut-71 exterior to the original raw detector.
+
+`compensation_iff_density_restored` and
+`uncompensated_density_controls_local_force` use strict monotonicity
+and the exact fifth-power gap. The first native kick lowers axial
+χ at the incident center. `first_update_retains_density_excess`
+proves that at least 0.001 of excess squared χ density remains
+there after that kick, for every refinement and every permitted
+balanced dark profile. This is a statement about the launch.
+
+There is also an exact limit to what axial depletion can cancel.
+`local_force_floor_above_axial_capacity` proves that when the
+wave's squared transverse amplitude exceeds the initial axial
+density, a positive excess persists even if the axial component
+falls to zero. In the earlier doubly refined live amplitude audit,
+the axial drop first offsets about 95% of the transverse rise at
+depth 60 during wall interaction. At update 11,932 and depth 65,
+the added transverse density is 100.70, above the starting axial
+density of 55.36. The observed relief there is 52.92, close to the
+available maximum, and 47.78 of excess remains. These are local
+samples inside the wall. The raw detector attribution below is
+computed in the exterior beginning at cut 71.
+
+The numerical local density test uses the same detector footprint
+and time window with nonnegative weights. It reports the weighted
+RMS of the total density excess divided by the weighted RMS of
+the excess from the wave alone. A value of zero would give full
+local compensation, and a value of one is the fixed-axial baseline.
+At offset 19 the RMS ratios are 7.30, 30.40 and 34.62. The
+weighted axial/wave density correlation switches from opposing
+to reinforcing and back to opposing at that offset. An opposing
+correlation alone does not guarantee a small time-dependent
+excess. These ratios use the small local transverse density as
+their denominator near the dark band.
+
+The signed forces reach the detector in complex quadrature.
+The following values are for offset 19. The illuminated increment
+is the signed sum of the transverse-only and live axial terms.
+An illuminated/transverse ratio of zero would indicate cancellation
+at the receiver.
+
+| Refinement | Illuminated / transverse-only amplitude | Illuminated / raw carrier amplitude | Dark startup / raw carrier amplitude |
+|---|---:|---:|---:|
+| 1 | 0.780 | 0.000182% | 12.90% |
+| 2 | 1.015 | 0.000182% | 4.15% |
+| 3 | 1.083 | 0.000181% | 3.87% |
+
+The axial motion partly suppresses the received increment on the
+first grid and increases it on the finer two. The illuminated
+increment is tiny on all three grids even without systematic axial
+cancellation. The dark startup term dominates the restoring
+attribution on these grids. These are coherent contributions,
+so their magnitudes do not add. The three propagated complex
+terms reconstruct the directly propagated restoring tone within
+4.4e-17. The raw readings agree with the earlier independent
+matched flights within 7e-18 at all five tested offsets.
+This does not provide a uniform or vanishing bound on the received
+illuminated increment.
+
+```text
+python -B -X utf8 experiments/layered_chi_compensation.py --scale 1
+python -B -X utf8 experiments/layered_chi_compensation.py --scale 2
+python -B -X utf8 experiments/layered_chi_compensation.py --scale 3
+```

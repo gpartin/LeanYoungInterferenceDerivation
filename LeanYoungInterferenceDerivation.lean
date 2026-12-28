@@ -27,3 +27,4 @@ import LeanYoungInterferenceDerivation.LiveChiEnergy
 import LeanYoungInterferenceDerivation.FrozenWallReference
 import LeanYoungInterferenceDerivation.FrozenWallLimit
 import LeanYoungInterferenceDerivation.RefinementDefect
+import LeanYoungInterferenceDerivation.LiveChiCompensation
