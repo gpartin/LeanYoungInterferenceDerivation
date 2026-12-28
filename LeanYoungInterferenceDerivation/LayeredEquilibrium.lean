@@ -268,33 +268,46 @@ private theorem bond_sub (a b : Point → ℝ) (x : Point) :
   unfold bondLoad
   ring
 
-/-- The frozen scalar equation used to prepare the live dark wall has a
-comparison principle on its exact finite periodic sheet. -/
-theorem axial_comparison (l r : Bool) (a b : Point → ℝ)
-    (hap : ∀ x, a (representative x) = a x) (hbp : ∀ x, b (representative x) = b x)
+/-- The axial preparation equation has a comparison principle whenever
+both fields are represented on the same finite sheet. -/
+theorem axial_comparison_finite {I : Type} [Fintype I] [Nonempty I]
+    (index : Point → I) (site : I → Point) (p a b : Point → ℝ)
+    (hap : ∀ x, a (site (index x)) = a x) (hbp : ∀ x, b (site (index x)) = b x)
     (har : ∀ x, a x ∈ Set.Icc 7 19) (hbr : ∀ x, b x ∈ Set.Icc 7 19)
-    (hle : ∀ x, axialResidual l r a x ≤ axialResidual l r b x) :
+    (hle : ∀ x, (p x^2 + 3*((a x)^2-361)^5/19^8)*a x + 2*bondLoad a x ≤
+      (p x^2 + 3*((b x)^2-361)^5/19^8)*b x + 2*bondLoad b x) :
     ∀ x, a x ≤ b x := by
   classical
   intro x
   by_contra! hx
   let gap : Point → ℝ := fun y => a y-b y
-  obtain ⟨i, hz⟩ := finite_maximizer (gap ∘ indexPoint)
-  let z : Point := indexPoint i
+  obtain ⟨i, hz⟩ := finite_maximizer (gap ∘ site)
+  let z : Point := site i
   have hall (q : Point) : gap q ≤ gap z := by
-    have hm := hz (sheetIndex q)
-    simpa only [Function.comp_apply, index_representative, gap, hap, hbp, z] using hm
+    have hm := hz (index q)
+    simpa only [Function.comp_apply, gap, hap, hbp, z] using hm
   have hstrict : b z < a z := by
     have hm := hall x
     change a x-b x ≤ a z-b z at hm
     linarith
-  have hlocal := onsite_strict (matterAt l r z) (hbr z) (har z) hstrict
+  have hlocal := onsite_strict (p z) (hbr z) (har z) hstrict
   have hb := nonneg_bond_of_max gap z hall
   change 0 ≤ bondLoad (fun y => a y-b y) z at hb
   rw [bond_sub] at hb
   have hforce := hle z
   change onsiteForce _ _ + 2*bondLoad a z ≤ onsiteForce _ _ + 2*bondLoad b z at hforce
   linarith
+
+/-- The scalar equation used to prepare the original live dark wall has
+a comparison principle on its exact finite periodic sheet. -/
+theorem axial_comparison (l r : Bool) (a b : Point → ℝ)
+    (hap : ∀ x, a (representative x) = a x) (hbp : ∀ x, b (representative x) = b x)
+    (har : ∀ x, a x ∈ Set.Icc 7 19) (hbr : ∀ x, b x ∈ Set.Icc 7 19)
+    (hle : ∀ x, axialResidual l r a x ≤ axialResidual l r b x) :
+    ∀ x, a x ≤ b x :=
+  axial_comparison_finite sheetIndex indexPoint (matterAt l r) a b
+    (fun x => by rw [index_representative, hap]) (fun x => by rw [index_representative, hbp])
+    har hbr hle
 
 theorem equilibrium_between_barriers (l r : Bool) (lo hi : Point → ℝ)
     (hlp : ∀ x, lo (representative x) = lo x) (hhp : ∀ x, hi (representative x) = hi x)

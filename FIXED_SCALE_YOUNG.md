@@ -969,3 +969,123 @@ source contributions and a corresponding live reserve over refinement.
 Binary64 margin checks supply evidence at finite grids. Neither a
 uniform signed bound on the actual force nor fringe preservation
 through arbitrary refinement is established by these measurements.
+
+## Direct receiver test at each source cube
+
+The target is positivity of all three native raw margins eventually
+at fixed carrier-relative distance. The pass requires actual bounds
+along the same refining family and a positive reserve for each
+comparison. The proof uses the same live wall, original one-packet
+startup, native action, periodic sheet and screen clock. No frozen
+wall, blocked-wall subtraction, fitted phase or additional launch can
+supply a pass.
+
+At owner revision `1d0450badc724d60104771925e7c618ab32e216d`,
+`ExteriorScreen.causalSum` supplies the native exterior propagator,
+`IlluminatedFringeBudget.tile_illumination_is_native` supplies the
+actual periodic force, and `raw_margin_from_signed_tests` supplies
+the original margin gate. `ReceiverAdjoint.receiver_error_identity`
+is for a nonlinear approximation error with a real inner product.
+Here the target is the complex screen functional applied to actual
+forces and the matching bilinear adjoint. The previous whole-exterior
+primitive bound loses the phase and position of the contributing
+forces. The missing implication is a bound on the retarded response
+at those force cubes that stays smaller than the live reserves under
+refinement. The exact Core pin is
+`c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`. The local owner source
+and cached public discovery results cover the declarations above.
+
+For the exact preparation, `FixedScaleWall.exists_equilibrium` supplies
+one periodic positive axial profile at each scale. The maximum argument
+in `LayeredWall.axial_comparison` applies to the original sheet, so the
+comparison can be reused at every scale once the finite representatives
+are parameters. Uniqueness here concerns the prepared dark axial
+profile in the proven interval, before the incoming packet is added.
+The existing `Causality.causal_box` at the same pin gives a finite
+past box for the full three-dimensional history. The receiver's
+projected two-dimensional linear propagator acts on periodic force
+columns, so its own support bound must cover all copies of a force
+cube and the exact force-to-sample time index.
+
+### Source pairing and margin test
+
+`drive_source_pairing` expands the exact raw detector as a retarded
+force-cube kernel times the actual force. `drive_backward_pairing`
+computes the same functional using a backward sweep, including the
+last receiver reading. The kernels depend only on the centered
+exterior propagator and the existing clock, footprint and taper.
+`contribution_from_density` makes the relevant phase visible at the
+force cube. The complex product of the detector kernel and live
+transverse wave is multiplied by the signed density imbalance and
+the real V3.7 well polynomial.
+
+`receiver_band_bounds` adds the bright and dark linear tests before
+charging the adverse part in each time and depth band. It independently
+bounds the two dark quadratures by absolute sums across bands.
+`raw_margin_lower_from_source_bands` gives a lower bound on the
+original power margin with the favorable bright square discarded.
+`raw_fringe_eventually_of_source_bands` applies the bound to all three
+comparisons on any refining family satisfying its stated relative
+floor and nonzero-center hypotheses.
+
+The diagnostic accumulates the native interface, matter, dark-well
+and reciprocal-area terms directly from the same run. It pairs the
+remaining illuminated restoring force with a backward detector for
+each offset. The comparison checks reconstruction against the actual
+live screen and checks the replayed terminal receiver state. It uses
+16 original grid cells per depth band, or `16*s` sites on each
+refined grid. No second wall history
+enters either sum.
+
+```text
+python -B -X utf8 experiments/layered_receiver_pairing.py --scale 1
+python -B -X utf8 experiments/layered_receiver_pairing.py --scale 2
+python -B -X utf8 experiments/layered_receiver_pairing.py --scale 3
+```
+
+The margins below are lower bounds from the depth-band rule evaluated
+in binary64, divided by the raw center power. A value of 0.001 is
+0.1% of the center power. The last column is the largest fraction
+of any matching reserve used by the restoring-force budget.
+
+| Grid | Center/50 vs. 19 | 18 vs. 19 | 20 vs. 19 | Largest reserve cost |
+| --- | ---: | ---: | ---: | ---: |
+| 390 × 224 | 0.002270077 | 0.007709494 | 0.002216920 | 0.0007524% |
+| 780 × 448 | 0.008643362 | 0.009139771 | 0.000985450 | 0.0018011% |
+| 1,170 × 672 | 0.007625860 | 0.009249253 | 0.000774549 | 0.0021546% |
+
+On the original grid, charging each depth row separately
+(`--band-width 1`) still passes every comparison. Its worst
+restoring-force cost is 0.0013477% of the matching reserve.
+On the tripled grid the source sums reconstruct all four raw complex
+readings to within `2.0e-15`. The tightest comparison is with offset 20.
+Its measured lower margin after the restoring-force budget is
+`0.000774549` of the center power. The retained margin decreases
+across these three grids, so its eventual lower floor cannot be
+inferred from the small restoring-force cost.
+
+### Red-team boundary
+
+The numerical test splits a single live history by additive native
+forces. The direct screen remains the sum of those forces, including
+the bright quadratic term and any leakage. The scale factor leaves the
+distance from the last layer at 100/9 incident wavelengths. The code
+uses the incident carrier as clock and ruler in that chart. It never
+constructs an outgoing wave or a comparison wall.
+
+The original spatial-prefix estimate failed because it charged sources
+with their magnitude even when their location and phase give them
+little weight at this detector. Pairing the source with the actual
+retarded screen gives a much smaller diagnostic penalty on the same
+shots. The exact finite-box test also rules out some source events
+before bounding their magnitude. That box grows by a whole lattice
+site per update and does not by itself give a uniform amplitude
+bound at a fixed measured distance.
+
+The positive margins on finite grids are numerical values. The
+rigorous refinement gate remains open. No current estimate gives a
+uniform upper bound on the matched live source sums together with a
+positive lower bound on the reserve supplied by the other live
+drives. In particular, even a vanishing illuminated restoring
+contribution would need a separate bound on the native slit-output
+and leakage combination before it could certify the three margins.
