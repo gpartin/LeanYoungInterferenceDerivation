@@ -1,0 +1,471 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array,longtable}
+\usepackage{xcolor,tikz,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{labblue}{HTML}{214761}
+\definecolor{labteal}{HTML}{2D6F73}
+\definecolor{labgray}{HTML}{626B73}
+\hypersetup{colorlinks=true,linkcolor=labblue,citecolor=labteal,urlcolor=labteal,
+  pdftitle={Local Young Interference from a Two-Field C19 Lattice Action},
+  pdfauthor={Greg D. Partin}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{\bfseries Local Young Interference from a Two-Field C19 Lattice Action\\[0.4em]
+\large Exact finite-lattice controls and an ordered weak-launch, fixed-screen and far-screen limit}
+\author{Greg D. Partin\\\small Emergent Physics Lab, Los Angeles, California, USA\\
+\small \href{https://orcid.org/0009-0004-0327-6528}{ORCID 0009-0004-0327-6528}}
+\date{December 27, 2026 \quad Version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+We formalize a two-source interference calculation for the exact centered
+update of the C19 V3.7 two-field action in Lean 4. The preparation has
+zero matter field and a homogeneous norm-19 substrate reference with live
+transverse perturbations. Two separated equal-sign or opposite-sign
+launches are combined in the initial data and advanced as a single nonlinear
+history. An exact finite-lattice first-arrival witness gives twice the
+single-source transverse amplitude for equal signs and zero for reversed
+signs, with a nonzero single-source control. For an independent smooth
+outgoing-pulse preparation, a time-windowed detector samples one lattice
+site. At each fixed mesh the weak-launch limit yields its tangent record;
+a fourth-order residual and centered energy stability justify refinement at
+fixed screen geometry. The trace supplies the two retarded travel distances
+and their phase difference. After this refinement, the far-screen limit of
+range-normalized intensity recovers the complementary
+$4\cos^2(\pi d\sin\theta/\lambda)$ and
+$4\sin^2(\pi d\sin\theta/\lambda)$ factors multiplied by a nonzero pulse-tone
+intensity. The contribution is a checked connection between prepared native
+histories and a local optical readout, not the textbook interference identity
+alone. The result does not establish material slits, occupied matter,
+photodetection, absolute calibration or refinement uniform in launch amplitude.
+\end{abstract}
+\noindent\textbf{Keywords:} Lean 4; formalized physics; C19 lattice; wave optics;
+Young interference; discrete energy estimates; local detector; weak launch.
+
+\section{Question and mathematical claim}
+Young's interference pattern is familiar: changing the relative phase of
+coherent paths moves bright and dark fringes~\cite{OpenStax}. The question
+here is whether that behavior can be established as a consequence of the
+specified C19 action and a local measurement of its evolved fields, without
+placing an interference formula in the update. This is a mathematical
+formalization of an existing optical law, not the discovery of that law.
+The novelty of the formalization is the explicit chain from native updates,
+through a prepared pulse and a stable refinement, to a spatially local
+readout.
+
+There are two distinct results. First, one can choose a finite lattice with
+an initially quiet sensor and two nearby separated launches so that the
+first nonzero local response is known exactly, even at finite launch
+strength. Second, a different, smooth outgoing-pulse family supports a
+quantitative continuum refinement at a fixed screen distance, followed by a
+far-screen limit. The first witness does not by itself establish the second.
+The earlier periodic directional Fourier receiver is also useful as an
+independent check, but it is not substituted for the local screen theorem.
+The immutable owner proof and accepted LeanPool port are identified in
+Section~\ref{sec:repro}.
+
+\section{Native action and the invariant optical preparation}
+Write the fields at lattice site $i$ as complex triplets
+$\Psi_i,\chi_i\in\C^3$. The C19 stencil includes the center, six face and
+twelve edge neighbors; the noncentral directed face and edge weights are
+respectively 2 and 1. The V3.7 (FlatV37, Paper 45 V40.5) constants are
+$\chi_0=19$, $\kappa=19$ and equal kinetic weight $B=1$.
+For the positive difference operator and local quantities, set
+\begin{align}
+ (Lf)_i &= \sum_v w_v(f_i-f_{i+v}),\nonumber\\
+ \rho_{\Psi,i}&=\norm{\Psi_i}^2,\quad
+ \rho_{\chi,i}=\norm{\chi_i}^2,\quad S_i=\rho_{\Psi,i}+\rho_{\chi,i},\nonumber\\
+ W_i&=\chi_i\times\Psi_i,\qquad G_i=(LW)_i,\qquad H_i=(L\chi)_i.
+ \label{eq:definitions}
+\end{align}
+The shared action has kinetic energy
+$\tfrac12\sum_i(\norm{\dot\Psi_i}^2+\norm{\dot\chi_i}^2)$ and directed-bond
+potential energy
+\begin{align}
+ U={}&\sum_i\left[\frac{(\rho_{\chi,i}-19^2)^6}{4\,19^8}
+      +\tfrac12\rho_{\chi,i}\rho_{\Psi,i}+\tfrac14\rho_{\Psi,i}^2\right]\nonumber\\
+ &+\sum_{i,v}\frac{w_v}{2\,19^2}\norm{W_{i+v}-W_i}^2
+    +\frac12\sum_{i,v}w_v\norm{\chi_{i+v}-\chi_i}^2 .
+ \label{eq:action}
+\end{align}
+This notation describes the shared variational specification; the proof
+imports the exact action-derived centered recurrence from C19Core~\cite{Core}.
+The corresponding acceleration rows, written to identify the complete
+coupled model, are
+\begin{align}
+ \ddot\Psi_i &=-S_i\Psi_i-\frac{2}{19^2}(G_i\times\overline{\chi_i}),\label{eq:psi}\\
+ \ddot\chi_i &=-\left[\rho_{\Psi,i}+\frac{3(\rho_{\chi,i}-19^2)^5}{19^8}\right]\chi_i
+        -\frac{2}{19^2}(\overline{\Psi_i}\times G_i)-2H_i.\label{eq:chi}
+\end{align}
+For the native step parameter $h$, both fields obey the synchronous centered
+rule $q^{n+2}=2q^{n+1}-q^n+h^2\ddot q(q^{n+1})$. No independent optical
+update is inserted. A periodic real layer on
+$\mathcal T_N=(\mathbb Z/N\mathbb Z)^3$ is lifted to the original infinite
+lattice with $\Psi=0$ and real $\chi$. Because $W=0$ and the matter row
+vanishes, this is an invariant preparation. The exact restricted evolution is
+\begin{equation}
+ \chi^{n+2}_i=2\chi^{n+1}_i-\chi^n_i-h^2\left[
+   \frac{3(\norm{\chi^{n+1}_i}^2-19^2)^5}{19^8}\chi^{n+1}_i
+    +2(L\chi^{n+1})_i\right].\label{eq:step}
+\end{equation}
+The Lean theorem \code{Native.lift\_next} proves equality with the imported
+full update and \code{Native.variational\_history} certifies its exact
+freely evolving history. The reference is $\chi_*=19e_0$; the two initial
+layers are $\chi_*+a u e_1$ and $\chi_*+a v e_1$ for real scalar profiles
+$u,v$ and real launch strength $a$. This choice of polarization is a
+preparation transverse to the reference $\chi_*$, not a constraint that freezes any component of $\chi$ or a proof of a vector electromagnetic polarization perpendicular to every ray.
+
+At $a=0$ the reference is fixed. The first derivative of its radial well
+vanishes, leaving the spring contribution and the tangent recurrence
+\begin{equation}
+ z^{n+2}=2z^{n+1}-z^n-2h^2Lz^{n+1},\qquad z^0=u,\ z^1=v.
+ \label{eq:tangent}
+\end{equation}
+The source proves this derivative at each fixed layer. Since the leading
+transverse perturbation is orthogonal to $19e_0$, the initial squared norm
+changes at order $a^2$ and the fifth-power well acts at higher order. The
+stronger theorem \code{Amplitude.transverse\_exact} gives at every fixed
+finite history event the exact algebraic decomposition of the transverse
+coordinate as $a z+a^{11}E(a)$, with continuous residual. This does not
+entitle one to superpose arbitrary nonlinear histories. When two launches
+are wanted, their input profiles are added before advancing one exact
+history. Only the tangent dynamics are linear.
+
+\section{Exact first-arrival witness}
+The theorem \code{ScreenWitness.live\_controls} is an independent check
+at finite strength. On $\mathcal T_8$, choose the detector site
+$X=(0,0,1)$ and ports $P_0=(7,0,0)$, $P_1=(1,0,0)$, where 7 represents
+$-1$ modulo 8. Both ports are edge neighbors of $X$, each receiving weight 1.
+The first transverse input layer is zero; the second is
+$a(\mathbf1_{P_0}+\sigma\mathbf1_{P_1})e_1$. The sign control is
+$\sigma=0$ (one port), $1$ (equal signs), or $-1$ (opposite signs).
+Both detector layers have zero transverse coordinate at $X$. On the first
+update its local well has zero transverse contribution, while the directed
+spring sum there is $-(1+\sigma)$ for the unit launch profile. Thus the
+exact recorded transverse amplitude on layer 2 is
+\begin{equation}
+ A_\sigma(2,X)=2h^2 a(1+\sigma).\label{eq:first}
+\end{equation}
+In particular, for $h\ne0$ and $a\ne0$ the single-port amplitude is nonzero,
+$A_+=2A_0$, and $A_-=0$. This is an exact finite-strength statement about
+a particular local arrival. Squaring its amplitude gives a fourfold
+single-port contrast for that event, but it is not yet a general
+interference screen or a material aperture experiment.
+
+\section{A detector that reads one site's time history}
+A detector is defined in the formalization as finitely many space-time
+events with complex weights. For the screen, every event is at the same
+site $X_m$ on a mesh indexed by $m$. With sample times $t_j=j\Delta t_m$,
+a fixed reference frequency $\omega$, and $J_m$ time bins, the readout is
+\begin{align}
+ w_j&=\int_{t_j}^{t_{j+1}}e^{\mathrm i\omega t}\dd t,\nonumber\\
+ D_{m}(a)&=\sum_{j=0}^{J_m-1}w_j\,\chi^j_{X_m,1}(a).
+ \label{eq:record}
+\end{align}
+The unperturbed reference has zero component 1. The weights use a shared
+coordinate-time reference, and $\lvert w_j\rvert\le\Delta t_m$; the sum is
+a local time measurement, not an instantaneous volume-wide Fourier
+projection. The Lean theorem \code{LocalDetector.nativeRecord\_core}
+identifies the samples with direct readout of the actual C19Core history.
+For any fixed finite detector and nonzero $|a|\le1$, the exact decomposition
+above yields some $K\ge0$ such that
+\begin{align}
+ \left|D_m(a)/a-D_m^{\rm tan}\right|&\le K|a|^{10},\label{eq:amperr}\\
+ \left|\left|D_m(a)/a\right|^2-|D_m^{\rm tan}|^2\right|
+ &\le E(2|D_m^{\rm tan}|+E),\qquad E=K|a|^{10}.
+ \label{eq:intensityerr}
+\end{align}
+For a tangent-dark record, the normalized intensity is bounded by
+$K^2|a|^{20}$. These statements are proved in \code{LocalDetector}; the
+constant may depend on the mesh, window and prepared history. There is no
+claim of an amplitude bound uniform in refinement or propagation time.
+
+\section{Prepared outgoing pulses and stable refinement}
+A smooth compact bump $p(t)$ is specified by a smooth bump function centered
+at $-2$, with inner radius $1/4$ and outer radius $1/2$; its support lies
+in $[-5/2,-3/2]$. It equals one at its center and is nonnegative. Set
+$c=\sqrt{12}$ in the chosen shared coordinates. For a source center
+$P$ the scalar outgoing reference is
+\begin{equation}
+ U_P(t,x)=\frac{p(t-|x-P|/c)}{|x-P|},\label{eq:radial}
+\end{equation}
+with the value zero at the center. The support is initially separated from
+that center and moves outward. The radial smoothness and wave curvature
+are established; each reference satisfies the scalar wave equation
+$U_{tt}=12\Delta U$. This reference is used to prepare sampled initial data
+and control the first variation. It is not claimed to be the exact
+finite-amplitude C19 history at all subsequent times.
+
+For source centers $P_0,P_1$ the combined reference is
+$U_{P_0}+\sigma U_{P_1}$. The proof places these in a periodic cube of
+side $L$ with clearance from its boundary throughout a fixed observation
+window. The periodic extension is smooth where needed. For
+$N_m=(m+1)^2$, take spatial step $\varepsilon_m=L/N_m$, time step
+$\Delta t_m=h\varepsilon_m$, and $J_m=N_m$, so the observation window
+$T=hL$ is independent of $m$. The prepared two native layers are the two
+samples at $t=0$ and $\Delta t_m$. The reference and tangent dynamics have
+identical first two layers.
+
+The theorem \code{Sampling.sampled\_residual} and the independently
+established Taylor bounds give a pointwise centered residual at most
+$C\varepsilon_m^4$, for a constant depending on the fixed smooth reference.
+The native spring is a symmetric positive difference operator with the
+appropriate C19 second moment, giving $c^2=12$ in Eq.~\eqref{eq:radial}.
+Under the explicit sufficient centered energy condition
+$h\ge0$, $96h^2\le3$, the theorem \code{Refinement.fixed\_scale\_bound}
+controls the local tangent error for samples within this window:
+\begin{equation}
+ |z^j(X_m)-U(t_j,X_m)|\le\frac{2CL^4}{m+1}.
+ \label{eq:sampleerror}
+\end{equation}
+Let $g(t)=U(t,X_m)$ in the common screen coordinates, with a Lipschitz
+constant $D_g\ge0$ for the trace. The detector theorem
+\code{LocalScreen.fixed\_window\_record} then gives
+\begin{equation}
+ \left|D_m^{\rm tan}-\int_0^{hL}e^{\mathrm i\omega t}g(t)\dd t\right|
+ \le hL\left(\frac{2CL^4}{m+1}+D_g\Delta t_m\right).
+ \label{eq:windowerror}
+\end{equation}
+It tends to zero with fixed $L,h$, and the window contains the whole two-pulse
+tone support in the constructed geometry. The phase of the trace is not an
+input to the detector: Eq.~\eqref{eq:record} uses the same reference weights
+in all control shots. The separate earlier directional calculation
+uses finite-group reindexing; the window proof here is what makes the
+observable spatially local.
+
+\section{Finite-distance phase and range-normalized intensity}
+Set source separation $d$ along the horizontal baseline, with
+$P_0=(d/2,0,0)$ and $P_1=(-d/2,0,0)$. The detector point on a ray at distance
+$R>0$ from the midpoint is
+$X=(Rs,R\sqrt{1-s^2},0)$, $s=\sin\theta$, $|s|\le1$. For $|d/(2R)|<1$,
+write the exact two ranges as
+\begin{align}
+ r_0&=R\sqrt{1+(d/2R)^2-(d/R)s},\nonumber\\
+ r_1&=R\sqrt{1+(d/2R)^2+(d/R)s}.\label{eq:ranges}
+\end{align}
+They are positive under these conditions. The rationalized distance
+difference is
+\begin{equation}
+ \Delta r=r_1-r_0=\frac{2ds}{r_1/R+r_0/R};\qquad \Delta r\to ds
+ \quad(R\to\infty).\label{eq:path}
+\end{equation}
+The formal \code{Screen.pathDifference\_error} further bounds
+$|\Delta r-ds|\le2|ds|,|d/(2R)|$ for $|d/(2R)|\le1/2$. These are derived
+geometrical relations, not imposed fringe phases.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.2, every node/.style={font=\small}]
+  \coordinate(P0) at (1.45,0);\coordinate(P1) at (-1.45,0);\coordinate(O) at (0,0);\coordinate(X) at (2.05,3.0);
+  \draw[labgray] (-2.15,0)--(2.5,0) node[right]{baseline};
+  \draw[labgray,dashed] (O)--(0,3.3);
+  \draw[thick,labblue] (P0)--(X) node[midway,right]{$r_0$};
+  \draw[thick,labteal] (P1)--(X) node[midway,left]{$r_1$};
+  \draw[dashed,labgray] (O)--(X) node[midway,above left]{$R$};
+  \draw[labgray,-{Stealth[length=2mm]}] (0,0.65) arc[start angle=90,end angle=55.65,radius=0.65];
+  \node at (0.24,0.77) {$\theta$};
+  \fill[labblue] (P0) circle (2.5pt) node[below]{$P_0$};
+  \fill[labteal] (P1) circle (2.5pt) node[below]{$P_1$};
+  \fill[black] (O) circle (1.5pt) node[below]{$O$};
+  \fill[black] (X) circle (2.5pt) node[above right]{local detector $X$};
+  \draw[<->] (-1.45,-0.5)--(1.45,-0.5) node[midway,below]{$d$};
+\end{tikzpicture}
+\caption{The prepared two-source geometry, projected into the baseline plane.
+The receiver reads the local field at $X$. Distances are in shared coordinate
+units; this is a schematic, not a material slit or measured data.}
+\label{fig:geometry}
+\end{figure}
+
+At the detector, the reference trace from the two pulses is
+\begin{equation}
+ g_\sigma(t)=\frac{p(t-r_0/c)}{r_0}+\sigma\frac{p(t-r_1/c)}{r_1}.
+ \label{eq:trace}
+\end{equation}
+Let $B_\omega=\int_{\R}e^{\mathrm i\omega t}p(t)\dd t$ and $k=\omega/c$.
+The theorem \code{Screen.tone\_delay} derives a factor $e^{\mathrm i\omega\tau}$
+by changing the integration variable for a delayed trace. Consequently
+\begin{equation}
+ \int_{\R}e^{\mathrm i\omega t}g_\sigma(t)\dd t=
+ B_\omega e^{\mathrm i k r_0}\left[\frac1{r_0}+
+                  \frac{\sigma}{r_1}e^{\mathrm i k\Delta r}\right].
+ \label{eq:tone}
+\end{equation}
+The actual theorem fixes $\omega=1/10$ and proves
+$\Re B_{1/10}>0$ for the specified bump, so the selected pulse-tone
+intensity is nonzero. Equations~\eqref{eq:windowerror} and \eqref{eq:tone}
+combine to give the finite-distance limit of the range-normalized power,
+\begin{equation}
+ \mathcal I_\sigma(R,s)=|B_\omega|^2
+  \left|\frac R{r_0}+\sigma\frac R{r_1}e^{\mathrm i k\Delta r}\right|^2.
+ \label{eq:finitepower}
+\end{equation}
+This is the squared modulus of the demodulated transverse recording
+multiplied by $R^2$ after normalization by launch strength, not a directly
+calibrated energy flux. In particular the two geometric weights are retained:
+finite-distance destructive interference need not produce exactly zero
+when the path magnitudes differ. For illustration, expand Eq.~\eqref{eq:finitepower}
+with $A_0=R/r_0$, $A_1=R/r_1$, $T_0=|B_\omega|^2>0$ and
+$\varphi=k\Delta r$. The ordinary algebraic contrast of the two sign runs is
+\[
+ \frac{\mathcal I_+-\mathcal I_-}{\mathcal I_++\mathcal I_-}
+ =\frac{2A_0A_1}{A_0^2+A_1^2}\cos\varphi .
+\]
+The denominator is positive for the admitted ranges. At matched phase
+($\varphi$ an integer multiple of $2\pi$), reversal leaves
+$T_0(A_0-A_1)^2$, which vanishes at equal ranges (for example, the symmetric
+center ray). This is an algebraic illustration of the checked limiting
+formula, not an additional Lean theorem or measured experimental contrast.
+
+\section{The ordered limit and Young's angular law}
+The finite-screen theorem does not hide a potentially empty range of
+admissible geometries. \code{OutgoingScreen.screen\_family} explicitly
+constructs one for every $R\ge |d|/2+16$ and every $|s|\le1$ using
+\begin{equation}
+ L=32(R+|d|/2+16),\qquad h=1/(32c),\qquad \omega=1/10.
+ \label{eq:family}
+\end{equation}
+It places the offset at the cube midpoint and translates the origin of the
+mesh to the selected detector. Its boundary clearance and full arrival
+window follow from inequalities; its $h$ satisfies the energy condition.
+This fixes the normalized step ratio and the pulse shape while the
+screen distance changes. The theorem supplies the inner two limits in
+\begin{equation}
+ \lim_{R\to\infty}\;\lim_{m\to\infty}\;\lim_{a\to0,\,a\ne0}
+  \left|\frac{R D_{m,R}(a)}{a}\right|^2 .\label{eq:three}
+\end{equation}
+They must be taken in this order: the fixed-history amplitude error is not
+uniform in mesh size, and the fixed-screen refinement does not control
+arbitrarily large observation windows simultaneously.
+
+The theorem \code{far\_family} in namespace \code{OutgoingScreen}, combined with
+Eq.~\eqref{eq:finitepower}, gives $r_0/R,r_1/R\to1$ and the two powers
+\begin{align}
+ \lim_{R\to\infty}\mathcal I_{+}(R,s)&=4|B_\omega|^2\cos^2(kds/2),\nonumber\\
+ \lim_{R\to\infty}\mathcal I_{-}(R,s)&=4|B_\omega|^2\sin^2(kds/2).
+ \label{eq:far}
+\end{align}
+In wavelength units $\lambda=2\pi/k$ and $s=\sin\theta$, the first
+relative factor is $4\cos^2(\pi d\sin\theta/\lambda)$; the reversed
+source has its complement. The far-screen single-pulse rescaled tone
+intensity serves as the nonzero reference $|B_\omega|^2$. For $d>0$, the
+accessible bright orders of the equal-sign law satisfy
+$d\sin\theta=m\lambda$, while the dark orders satisfy
+$d\sin\theta=(m+1/2)\lambda$. These are the established Young conditions,
+now obtained for the prepared native readout through the ordered limit.
+
+A separate geometrical theorem \code{Screen.adjacent\_spacing} concerns
+neighboring rays on a plane at nonzero normal distance $L_p$. Write
+$x(s)=L_p s/\sqrt{1-s^2}$ and $q=\lambda/d$. For fixed integer $m$ the
+normalized adjacent spacing satisfies
+\begin{equation}
+ \lim_{q\to0,\,q\ne0}\frac{x((m+1)q)-x(mq)}{L_p q}=1.
+ \label{eq:spacing}
+\end{equation}
+For admissible small $q$ this gives the familiar near-axis spacing
+$\lambda L_p/d$. It is an asymptotic of neighboring geometrical rays, not a
+separate theorem that a finite physical plane screen responds uniformly.
+
+\section{Verification and claim boundaries}\label{sec:repro}
+The upstream proof version for this manuscript is
+\href{https://github.com/gpartin/LeanYoungInterferenceDerivation/tree/c41089206a80e976072b93596f40a4834781598d}{\code{c410892}}~\cite{Owner}.
+The original local-screen proof is preserved without Lean or lockfile changes in the owner main revision above. The LeanPool port in PR~1700 was accepted at exact submitted head
+\href{https://github.com/LeanPool/lean-pool/tree/987094a05a978546703355227fa57b168da68fa2/LeanPool/C19YoungInterference}{\code{987094a}}~\cite{Pool}.
+It was merged at \href{https://github.com/LeanPool/lean-pool/commit/f7c31f6056aaa0852c697e748ff9420615f93794}{\code{f7c31f6}}. The original public owner source was \href{https://github.com/gpartin/LeanYoungInterferenceDerivation/tree/2c317021fdc68409bb4e099621270bee611c219a}{\code{2c31702}}; the owner integration PR~3 passed its \href{https://github.com/gpartin/LeanYoungInterferenceDerivation/actions/runs/52194351043}{required Lean proof gate}. Acceptance and build checks are not scientific peer review or validation of nature. The owner source pins Lean
+4.36.0, Mathlib revision \code{fc4f59e}, and C19Core \code{c4cc12f}; full
+hashes are in the lockfile. On a standalone checkout the source exposes
+an explicit proof command:
+\begin{verbatim}
+git clone https://github.com/gpartin/LeanYoungInterferenceDerivation.git
+cd LeanYoungInterferenceDerivation
+git checkout --detach c41089206a80e976072b93596f40a4834781598d
+lake exe cache get
+python verify.py
+\end{verbatim}
+The verifier builds the proof and reports 37 audited declarations; it
+rejects nonstandard axiom dependencies. In the accepted port the local
+verifier's declaration audit and the hosted LeanPool project build are
+recorded in the PR. Standard permitted foundations are
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}. The linked
+source contains the detailed assumptions, not only the mathematical
+summaries in this manuscript.
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{Principal proof witness} & \textbf{What it establishes}\\\midrule
+\endfirsthead
+\toprule\textbf{Principal proof witness}&\textbf{What it establishes}\\\midrule\endhead
+\code{Native.}\newline\code{variational\_history} & Exact freely evolving periodic real slice of the imported centered two-field update.\\
+\code{Amplitude.}\newline\code{transverse\_exact} & Exact finite-history first variation and continuous higher-order transverse residual.\\
+\code{ScreenWitness.}\newline\code{live\_controls} & Nonzero single-source first arrival, equal-sign doubling and opposite-sign cancellation.\\
+\code{LocalDetector.}\newline\code{nativeRecord\_core} & Weighted local events read actual C19Core history.\\
+\code{LocalDetector.}\newline\code{normalizedIntensity\_bound} & Fixed finite-history intensity approximation with an explicit amplitude power.\\
+\code{Refinement.}\newline\code{fixed\_scale\_bound} & CFL-controlled fixed-scale tangent error.\\
+\code{ScreenPulse.}\newline\code{nonzero\_tone} & The specified smooth bump has a nonzero tone at frequency $1/10$.\\
+\code{OutgoingScreen.}\newline\code{screen\_family} & Constructed local finite-screen geometry, inner ordered limits and exact ranges.\\
+\code{OutgoingScreen.}\newline\code{far\_family} & Far limit of rescaled finite-screen targets.\\
+\code{Screen.adjacent\_spacing} & Near-axis asymptotic of adjacent geometric rays.\\
+\bottomrule
+\end{longtable}
+
+\paragraph{Scope.} The native evolution follows the common action with both
+fields governed by their own rows. The selected histories belong to the
+invariant zero-$\Psi$ sector. Their source locations, coherent transverse
+profiles and two initial layers are deliberately prepared. No slit material,
+scattering boundary, occupied matter background or material photon detector
+is derived here. The frequency, positions, times and ranges are in common
+coordinates, not independently derived laboratory rulers and clocks or SI
+units. Nor does the proof establish an arbitrary finite-amplitude wave
+superposition, uniform-in-amplitude refinement, quantum measurement, or
+observational validity of the C19 hypothesis. The finite lattice can be
+anisotropic outside the specified long-wave limit.
+
+The next useful mathematical tasks are to derive a dynamically occupied
+aperture preparation from the same action, to compare an independently
+constructed material detector with the declared transverse trace, and to
+establish an operational clock/ruler calibration and a genuinely uniform
+finite-strength refinement. Independent numerical and experimental work can
+then test where the model disagrees with optical measurements. The present
+result provides a precise baseline for those questions, not their resolution.
+
+\section*{Conclusion}
+The classical bright and dark fringe law has been linked to a prepared
+native C19 optical history by two complementary tests. The first is an
+exact finite-strength local response witness; the second is a weak-launch
+limit, a quantitatively controlled fixed-screen refinement, and a far-screen
+limit with the finite-distance travel phases derived from actual geometry.
+A nonzero pulse-tone reference excludes a vacuous darkness result. This is
+an action-based formal result for a specified model sector with explicit
+mathematical and empirical limitations.
+
+\section*{Data, code and AI assistance}
+The upstream proof code is MIT-licensed at the immutable owner pin; the
+LeanPool port carries its Apache-2.0 source headers and upstream attribution.
+The immutable source pins are identified in Section~\ref{sec:repro}. This
+manuscript is licensed under
+\href{https://creativecommons.org/licenses/by-nc-nd/4.0/}{CC BY-NC-ND 4.0},
+separately from the proof code. No experimental data were generated for this
+paper. The research is human-directed by Greg D. Partin; AI assistants
+assisted in writing the Lean proofs, port, and manuscript. The named formal
+witnesses and reproducibility instructions allow independent examination.
+
+\begin{thebibliography}{9}
+\bibitem{OpenStax} OpenStax, \emph{College Physics}, Section 27.3,
+\href{https://openstax.org/books/college-physics/pages/27-3-youngs-double-slit-experiment}{Young's Double-Slit Experiment}.
+\bibitem{Core} G. D. Partin, \emph{C19Core}, immutable software revision
+\href{https://github.com/gpartin/C19Core/tree/c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7}{\code{c4cc12f}}, Lean 4 action and centered update.
+\bibitem{Owner} G. D. Partin, \emph{LeanYoungInterferenceDerivation}, 2026.
+\href{https://github.com/gpartin/LeanYoungInterferenceDerivation/tree/c41089206a80e976072b93596f40a4834781598d}{Immutable merged local-screen proof source}.
+\bibitem{Pool} G. D. Partin and LeanPool contributors, \emph{Local Young interference on the C19 lattice},
+\href{https://github.com/LeanPool/lean-pool/pull/1700}{LeanPool PR 1700};
+\href{https://github.com/LeanPool/lean-pool/actions/runs/52133107012}{hosted build receipt}.
+\bibitem{Mathlib} The Mathlib Community, \emph{Mathlib4},
+\href{https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842}{pinned revision \code{fc4f59e}}.
+\end{thebibliography}
+\end{document}

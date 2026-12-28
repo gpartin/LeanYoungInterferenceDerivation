@@ -1,0 +1,1 @@
+The PDF and editable manuscript in this folder are licensed under [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International](https://creativecommons.org/licenses/by-nc-nd/4.0/). The repository Lean source retains the existing MIT license.

@@ -1,0 +1,2 @@
+# Preserve the exact published manuscript bytes across checkout platforms.
+YoungInterference-v1.tex -text !eol

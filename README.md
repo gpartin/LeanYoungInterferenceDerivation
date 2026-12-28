@@ -69,9 +69,15 @@ The common pitch in the geometry cancels from the angle law.
 These results concern a prepared transverse sector, a local time-windowed
 readout, and a common coordinate unit for each refinement. The proof takes
 the launch strength to zero first, refines the same physical geometry second,
-and takes the far-screen limit third. A material slit, a dynamically occupied
-matter background, and fully internal clock and ruler calibration remain open.
+and takes the far-screen limit third. This result concerns outgoing pulses.
+The live material-slit work has its own hypotheses and open limit below.
 See the [red-team review](SCREEN_REVIEW.md).
+
+## Research paper
+
+Greg D. Partin (2026), *Local Young Interference from a Two-Field C19 Lattice Action: Exact finite-lattice controls and an ordered weak-launch, fixed-screen and far-screen limit*, version 1.0. [Published DOI](https://doi.org/10.5281/zenodo.25701455) · [Concept DOI](https://doi.org/10.5281/zenodo.25701454) · [PDF](paper/YoungInterference-v1.pdf) · [LaTeX](paper/YoungInterference-v1.tex) · [Research paper information](paper/README.md).
+
+The local-screen proof was accepted in [LeanPool PR #1700](https://github.com/LeanPool/lean-pool/pull/1700) and integrated into the [exact verified owner revision](https://github.com/gpartin/LeanYoungInterferenceDerivation/tree/c41089206a80e976072b93596f40a4834781598d). The paper covers the outgoing-pulse result. The manuscript is CC BY-NC-ND 4.0, separate from the MIT Lean source.
 
 ## Live slit encounter
 
@@ -111,9 +117,9 @@ The direct slow-arrival detector has yet to resolve Young fringes.
 
 The [fixed-scale layered wall](FIXED_SCALE_YOUNG.md) is a separate live
 preparation with one incoming wave. Lean derives its exact unsubtracted
-screen response and the measured scaling of each exterior force.
-The numerical source attribution and the remaining continuum gate
-are recorded with that proof.
+screen response and phase-sensitive bounds on three dark-fringe margins.
+All three numerical margins are positive on the three tested grids.
+Uniform positivity and the live continuum fringe profile remain open.
 
 ## Verify
 
@@ -126,3 +132,5 @@ The checker builds the complete proof and audits the main declarations.
 The reference textbook form is
 [OpenStax, Young's Double-Slit Experiment](https://openstax.org/books/college-physics/pages/27-3-youngs-double-slit-experiment).
 See [the proof design](DESIGN.md) for provider selection and claim gates.
+
+[Support independent mathematical research](https://emergentphysicslab.com/sponsor)
