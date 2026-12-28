@@ -696,3 +696,84 @@ checks its complex transverse update against the original V3.7 step.
 For the channel reconstruction use
 `python -B -X utf8 experiments/layered_fixed_scale_sources.py --scale 1`
 with and without `--frozen-axial`.
+
+## Refinement of the matched reference
+
+Proof discovery starts at `87b552fa55104e0588633ce45f3b29577a1da26b`
+with Core `c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`. The owner
+providers are `frozen_signal_step`, `frozen_sources_exterior`,
+`raw_screen_eq_frozen_add_defect`, the original
+`raw_aperture_bound`, `DarkScreenLimit.dark_uniform_envelope`,
+the fifth-power gap `ScreenDensityLimit.well_positive_gap`,
+and `ExteriorStability.raw_drive_accumulated_l2`.
+The aperture theorem requires control of the transmitted slit traces
+and background transmission. The frozen projection removes exterior
+matter and direct area locally but retains the full illuminated
+well. Core's regular reference estimates require Taylor control and
+bounded native elapsed time. Neither assumption is an established
+property of this fixed carrier scale, where native flight time grows
+with the refinement index. Fresh preflight in both workspaces hit
+registry coverage gaps in other checkouts. The exact owner sources,
+Core pin and available cached discovery supplied the proof handoffs.
+
+The pass gate requires a nonzero Young profile and a sufficient
+defect estimate on the original detector at fixed measured scale,
+with the original one-packet input and exact live evolution. First
+test whether the exact frozen projected well is compatible with a
+regular nonzero continuum wave on the detector. If the regular
+limit fails, use the actual retarded source test to look for a weak
+receiver limit. A fitted slit output, a weakened input amplitude, or
+a change to the well or receiver does not meet this gate.
+
+### Where smooth refinement stops
+
+The frozen exterior has zero local matter, and the original dark
+axial restoring coefficient tends uniformly to zero at the screen.
+The incident wave still adds its own squared amplitude to the χ
+density. The exact fifth-power well gives a lower bound proportional
+to the eleventh power of the transverse amplitude for the added
+restoring force. That coefficient does not carry a power of the
+refined pitch. At fixed native time step it remains in the same
+bulk equation that sets the frozen detector samples.
+
+`FrozenWallLimit.regular_frozen_screen_tends_to_zero` proves that
+if the native centered-time and C19 spatial second differences
+vanish uniformly at the original detector, the frozen raw
+carrier tends to zero. The condition includes ordinary uniform
+smooth-field convergence on the shrinking detector stencils.
+It obstructs a nonzero smooth frozen-wave proof. It leaves a
+weak limit with unresolved nonlinear oscillations open.
+
+`RefinementDefect.raw_difference_le_accumulated_defect` gives an
+explicit grid-independent upper gain for the exact live-to-frozen
+source norm on the original retarded exterior. The source includes
+the two crossing traces, both illuminated wells and the live
+matter and area forces. Its integrated spatial norm is a sufficient
+condition for the raw difference to vanish. Uniform gain alone
+supplies no bound on how small that particular source norm is.
+`raw_difference_as_tested_primitive` instead moves one time
+difference onto the original detector weights. It keeps the signed
+integrated forces and the terminal weight, so cancellation can be
+used in a future quantitative estimate without requiring a
+pointwise-small wall field.
+
+### Third matched resolution
+
+The `--scale 3` run uses 1,170 × 672 sites and 21,045 native
+updates. The same detector samples at 100/9 wavelengths. Both raw
+histories keep their first dark offset at 19.
+
+| Grid | Live first dark / center power | Frozen first dark / center power | Largest complex tone defect / live center amplitude |
+|---|---:|---:|---:|
+| 390 × 224 | 1.7730% | 1.7893% | 0.1047% |
+| 780 × 448 | 1.1357% | 1.1678% | 0.4463% |
+| 1,170 × 672 | 1.2374% | 1.2769% | 2.5624% |
+
+On the third grid the unsigned comparison fails for the offset
+20 versus 19 margin. Its lower bound is −0.001312 of center power.
+Keeping the sign yields +0.000675 and the directly read live
+margin is +0.000775, in the same units. These are binary64
+observations and do not certify the limiting margin. The raw
+fringes survive all three tested grids, with a growing maximum
+complex defect. A vanishing received defect and a nonzero frozen
+Young profile in the full weak refinement remain open.

@@ -61,6 +61,15 @@ theorem frozen_exterior_step (mask : Layer) (s : FixedScaleWall.Factor) (c : Poi
     rw [frozen_signal_step]
     ring
 
+theorem matter_zero_at_cut (s : FixedScaleWall.Factor) (x : Point)
+    (hx : 71*(s : ℤ) ≤ (FixedScaleWall.wrap s x).2) :
+    FixedScaleWall.matter s x = 0 := by
+  have hs : 0 < (s : ℤ) := by exact_mod_cast s.pos
+  have hr : 0 ≤ 2*((s : ℤ)/8) := by omega
+  have hm := DarkExteriorDecay.exterior_material_free s x (FixedScaleWall.wrap s x) hx
+    (by simp [DarkExteriorDecay.box, hr])
+  simpa only [FixedScaleWall.matter_periodic] using hm
+
 /-- In the frozen reference the cut-71 exterior has zero local matter.
 Its reciprocal area force vanishes there even at the crossing bonds. -/
 theorem frozen_sources_exterior (s : FixedScaleWall.Factor) (c : Point → ℝ) :
@@ -69,11 +78,7 @@ theorem frozen_sources_exterior (s : FixedScaleWall.Factor) (c : Point → ℝ) 
         restricted (depthMask s 71) (wellLoad (frozenLayer s c (n+1))) := by
   funext n x
   by_cases hx : 71*(s : ℤ) ≤ (FixedScaleWall.wrap s x).2
-  · have hs : 0 < (s : ℤ) := by exact_mod_cast s.pos
-    have hr : 0 ≤ 2*((s : ℤ)/8) := by omega
-    have hm := DarkExteriorDecay.exterior_material_free s x (FixedScaleWall.wrap s x) hx
-      (by simp [DarkExteriorDecay.box, hr])
-    rw [FixedScaleWall.matter_periodic] at hm
+  · have hm := matter_zero_at_cut s x hx
     simp [frozenSources, restricted, depthMask, hx, matterLoad, areaLoad, frozenLayer,
       heldLayer, hm, LayeredWellProduct.density]
   · simp [frozenSources, restricted, depthMask, hx]

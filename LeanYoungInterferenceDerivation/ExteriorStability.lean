@@ -522,6 +522,31 @@ private theorem weight_le (s : FixedScaleWall.Factor) (y : ℤ) (e : ℕ × Poin
   · rw [abs_of_nonneg (by positivity), mul_one]
     exact mul_le_of_le_one_right (by positivity) (hw _)
 
+theorem detector_weight_mass_le (s : FixedScaleWall.Factor) (y : ℤ) :
+    (∑ e ∈ detectorEvents s y, ‖detectorWeight s y e‖) ≤ 14032*LayeredWall.h := by
+  have hs : (0:ℝ) < s := by exact_mod_cast s.pos
+  have hs₁ : (1:ℝ) ≤ s := by exact_mod_cast s.pos
+  have htime : 0 ≤ LayeredWall.h := by norm_num [LayeredWall.h]
+  have hsites : ((detectorSites s y).card : ℝ) ≤ 2*(s : ℝ) := by
+    exact (show ((detectorSites s y).card : ℝ) ≤ (offsets s).card by
+      exact_mod_cast Finset.card_image_le).trans (offsets_card s)
+  have hsteps : ((7015*(s : ℕ)+1 : ℕ) : ℝ) ≤ 7016*(s : ℝ) := by
+    push_cast
+    linarith
+  calc
+    _ ≤ ∑ _ ∈ detectorEvents s y, LayeredWall.h/(s : ℝ)^2 :=
+      Finset.sum_le_sum (fun e _ => weight_le s y e)
+    _ = ((7015*(s : ℕ)+1 : ℕ) : ℝ)*(detectorSites s y).card*
+        (LayeredWall.h/(s : ℝ)^2) := by
+      rw [Finset.sum_const, nsmul_eq_mul, detectorEvents]
+      change (((Finset.range (7015*(s : ℕ)+1)) ×ˢ (detectorSites s y)).card : ℝ)*
+        (LayeredWall.h/(s : ℝ)^2) = _
+      rw [Finset.card_product, Finset.card_range, Nat.cast_mul]
+    _ ≤ (7016*(s : ℝ))*(2*(s : ℝ))*(LayeredWall.h/(s : ℝ)^2) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul hsteps hsites (by positivity) (by positivity))
+        (by positivity)
+    _ = _ := by field_simp; ring
+
 private theorem joined_norm (s : FixedScaleWall.Factor) (cut : ℤ)
     (f : ℕ → Tile s → ℂ) (n : ℕ) (x : Tile s) :
     ‖joinedFlight s cut f n x‖ ≤ |scalarFlight s cut (fun j z => (f j z).re) n x|+
@@ -758,14 +783,14 @@ theorem periodic_source_stability (s : FixedScaleWall.Factor) (y : ℤ) (f : Sou
   rw [← hsource]
   exact raw_drive_stability s y g δ hδ (fun j x => hfmax j (tileRepresentative s x))
 
-private theorem bond_wrap (s : FixedScaleWall.Factor) (f : Layer)
+theorem bond_wrap (s : FixedScaleWall.Factor) (f : Layer)
     (hf : ∀ x, f (FixedScaleWall.wrap s x) = f x) (x : Point) :
     bondLoad f (FixedScaleWall.wrap s x) = bondLoad f x := by
   have he (a b : ℤ) : f (move (FixedScaleWall.wrap s x) a b) = f (move x a b) := by
     rw [← hf (move (FixedScaleWall.wrap s x) a b), FixedScaleWall.wrap_move, hf]
   simp only [bondLoad, hf, he]
 
-private theorem tile_step_wrap (s : FixedScaleWall.Factor) (u v : Point → SlitPlanar.Cell ℂ)
+theorem tile_step_wrap (s : FixedScaleWall.Factor) (u v : Point → SlitPlanar.Cell ℂ)
     (hu : ∀ x, u (FixedScaleWall.wrap s x) = u x)
     (hv : ∀ x, v (FixedScaleWall.wrap s x) = v x) (x : Point) :
     LayeredWall.step LayeredWall.h u v (FixedScaleWall.wrap s x) =
