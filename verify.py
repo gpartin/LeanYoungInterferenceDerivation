@@ -16,8 +16,8 @@ def main() -> None:
         encoding="utf-8",
     )
     axiom_sets = re.findall(r"depends on axioms: \[([^\]]*)\]", report)
-    if len(axiom_sets) + report.count("does not depend on any axioms") != 201:
-        raise SystemExit("Expected 201 theorem axiom reports.")
+    if len(axiom_sets) + report.count("does not depend on any axioms") != 223:
+        raise SystemExit("Expected 223 theorem axiom reports.")
     allowed = {"propext", "Classical.choice", "Quot.sound"}
     for axiom_set in axiom_sets:
         unexpected = {axiom.strip() for axiom in axiom_set.split(",")} - allowed

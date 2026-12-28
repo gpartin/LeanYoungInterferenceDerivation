@@ -139,6 +139,82 @@ propagation estimate on the growing number of updates, including the
 finite-distance term, and limits of the two weighted exit errors. No
 8,400-bit flight assumption appears in this route.
 
+## Exact exit-to-screen representation
+
+The step-one gate is an identity for the existing single-packet
+both-open history at every refinement. It must reproduce the raw complex
+screen reading with the actual C19 spring bonds across the exterior
+boundary, the local matter and restoring-well loads, and the reciprocal
+area load. Every input to the representation must come from that one
+history. No matched shot, prescribed outgoing data, free-exterior
+assumption or fitted optical phase may discharge the gate.
+
+At owner revision `06c2c68`, the closest local results are
+`SlitRetardedSource.exact_reconstruction` and
+`SlitLateForces.exact_screen_forces`. They use real component loads
+from a different launch and a sealed-run subtraction.
+`FixedScaleWall.flight_is_native`, `no_outgoing_seed` and
+`FixedScaleScreen.coarseRecord` are the complex same-wall providers
+for this step. The pinned C19Core remains
+`c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`. The exact complex force
+already appears in `LayeredFlightBudget.exact_force_step`. The missing
+handoff is the raw boundary-driven exterior representation on the
+increasing number of samples. The default and registered workspace
+discovery checks were run. Cached local search found matched
+boundary-flux and optical controls, with distinct observables and
+assumptions. Public refresh could not resolve GitHub DNS.
+
+Restrict the existing signal after depth 71 in the incident carrier
+chart. The response operator uses the same V3.7 spring on the
+restricted field. Every link crossing the cut gives its actual
+neighbor value as a boundary drive, including any crossing at the
+periodic seam. The matter, restoring and area forces are evaluated
+on the complete evolving complex fields before restriction. The
+initial exterior signal is zero by the original upstream seed
+theorem. Causal propagation of these four drives gives the
+coherent measured screen, before power is taken.
+
+Let `P` be the exterior indicator and `L` the positive projected
+C19 bond load. In `ExteriorScreen` the stored exterior observable is
+`u = P v`, where `v` is the transverse χ component of the original
+history. Its centered update uses its own two preceding layers and
+the following exact acceleration:
+
+```text
+-2 P L(u)
++ 2 P(x) sum_neigh w_xy (1-P(y)) v(y)
+- P rhoPsi v
+- P well(rhoChi) v
++ P (2/361) conj(Psi_axial) L(W)
+```
+
+The weights are the projected native C19 weights. The cut term has
+support only on crossing bonds. For the periodic tile it includes the
+seam. The exterior's two starting layers are zero. The response is a
+finite sum of the past four sources propagated by powers of the exact
+centered spring update. Each source uses the actual live fields at
+that layer. In particular the area force retains the product of Ψ and
+the full area load before averaging.
+
+`raw_screen_from_live_forces` applies the same complex receiver
+weights to these contributions before taking the power in
+`raw_power_from_live_forces`. The footprint and time window are the
+centered ones from the numerical fixed-scale probe. The detector
+is 100 carrier-chart units from the last layer center, or 100/9
+incident wavelengths at every resolution. `cuts_agree` proves
+that choosing the exit at 71 or 75 gives the same total screen
+amplitude. A cut at either depth still uses the interaction terms
+in its exterior. This identity explains what a propagation limit
+has to control. It supplies the exact interface-to-screen formula
+and does not yet establish existence or values of the continuum
+source limits.
+
+`raw_limit_retains_each_contribution` records the continuum handoff
+without assigning any surviving term a zero value. If the individual
+complex source contributions have limits, the screen power tends
+to the power of their coherent sum. The locked action and existing
+axial preparation remain the inputs throughout.
+
 ```text
 python -B experiments/layered_fixed_scale_probe.py --scale 1
 python -B experiments/layered_fixed_scale_probe.py --scale 2
