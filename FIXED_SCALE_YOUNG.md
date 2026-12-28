@@ -443,3 +443,65 @@ crossing-bond trace must have controlled limits. The individual
 matter and direct reciprocal-area limits also need estimates from
 the native illuminated state. The strong limit at launch is ruled
 out as a proof route. The signed weak receiver route is open.
+
+### Stability of the exterior receiver
+
+Discovery starts at `ed87a240adeacd86278671bb142e17d4cd48e6f4`.
+The C19Core pin remains `c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`.
+`Centered.sqrt_energy_step` controls centered forcing under a
+symmetric, positive, CFL-bounded operator. `Spring.spring_form`
+proves those operator properties for an unmasked periodic cube.
+`FixedScaleScreen.periodic_load_is_native` identifies the exact
+rectangular sheet stencil. `ExteriorScreen.exact_exterior_response`
+places the live boundary trace and the three live exterior forces
+in a retarded response on that sheet. `DarkExteriorDecay` supplies
+a static pointwise estimate before illumination. None of these gives
+a bound on the original detector by itself. A pointwise estimate
+from the full-grid displacement norm would lose a power of the
+refinement factor on this two-dimensional section.
+
+Compress the native spring by the original exterior mask on both
+sides, using its zero extension away from the exterior. Control the
+depth-bond strain by the forced centered energy and sum the depth
+increments from the cut to the unchanged detector footprint. The
+path sum uses a distinct bond for each footprint column and depth.
+The pass condition for this estimate is a coefficient independent
+of the refinement factor when the native source is measured in
+inverse-pitch-squared units. The full stage still requires the zero
+or nonzero limits of the four live retarded sources. No new wall
+boundary, fitted amplitude, or independent shot is used here.
+
+`ExteriorStability.raw_drive_stability` proves that a uniform
+bound on the native source times the refinement factor squared gives
+a uniform bound on its original raw screen amplitude. The
+implementation lifts the compressed real and imaginary recurrences
+back to the exact complex native impulse. It proves that the
+detector columns use distinct normal bonds and applies the exact
+time and footprint weights. The stability coefficient is deliberately
+coarse and independent of the refinement factor.
+`native_bulk_screen_stability` applies the estimate to the same
+live matter, restoring and direct reciprocal-area sources. Its
+smallness hypotheses concern only the exterior portions, so the
+material inside the wall is not required to have small density.
+
+`DarkExteriorDecay.dark_well_vanishes_throughout_exterior`
+extends the dark startup coefficient estimate from the screen row to
+all exterior points, including near the periodic seam.
+`DarkScreenLimit.native_dark_component_vanishes` applies it
+through the receiver for the live transverse multiplier, under a
+uniform amplitude bound for that multiplier over refinement.
+`native_well_source_split` is an exact algebraic split on the
+illuminated flight. One part is the initial axial well coefficient
+times the live signal. The other is the change in the well
+coefficient along the same flight times that signal. Under the
+same amplitude bound, `native_restoring_limit_iff_illuminated`
+identifies the continuum limit of the restoring channel with the
+limit of the second part.
+
+This closes the propagation estimate for small periodic drives and
+the conditional removal of the dark startup coefficient at the
+receiver. The remaining proof needs a uniform amplitude bound for
+the nonlinear flight and limit estimates for the illuminated source
+terms against the signed receiver. The crossing-bond input is a live
+boundary trace and needs its own convergence argument. The four-way
+live classification remains open.

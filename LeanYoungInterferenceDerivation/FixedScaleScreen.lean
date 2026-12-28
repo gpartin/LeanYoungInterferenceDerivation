@@ -16,10 +16,10 @@ noncomputable section
 section PeriodicSheet
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-def pairLoad (d : G) (f : G → ℂ) (x : G) : ℂ :=
+def pairLoad {K : Type*} [Ring K] (d : G) (f : G → K) (x : G) : K :=
   2*f x-f (x+d)-f (x-d)
 
-def fullLoad (a b : G) (f : G → ℂ) (x : G) : ℂ :=
+def fullLoad {K : Type*} [Ring K] (a b : G) (f : G → K) (x : G) : K :=
   4*pairLoad a f x+4*pairLoad b f x+pairLoad (a+b) f x+pairLoad (a-b) f x
 
 private theorem shift_pairing (d : G) (w f : G → ℂ) :
@@ -72,7 +72,8 @@ theorem projected_receiver_symbol (a b : G) (w : Character G) (f : G → ℂ) :
   simp only [fullLoad, pair_character]
   ring
 
-theorem periodic_load_is_native (P Q : ℕ) (f : ZMod P × ZMod Q → ℂ) (x : Point) :
+theorem periodic_load_is_native {K : Type} [Field K]
+    (P Q : ℕ) (f : ZMod P × ZMod Q → K) (x : Point) :
     bondLoad (fun y : Point => f (y.1, y.2)) x =
       fullLoad (1,0) (0,1) f (x.1, x.2) := by
   have h (u v : ℤ) :

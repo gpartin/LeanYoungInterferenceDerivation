@@ -7,6 +7,8 @@ import LeanYoungInterferenceDerivation
 #check YoungInterference.ScreenSourceLimits.raw_drive_as_measured_impulses
 #check YoungInterference.ScreenSourceLimits.native_chi_density_step
 #check YoungInterference.ScreenDensityLimit.raw_screen_from_weak_density
+#check YoungInterference.Centered.forced_spring_energy
+#check YoungInterference.ExteriorStability.raw_drive_stability
 
 #print axioms YoungInterference.Native.variational_history
 #print axioms YoungInterference.Native.launched_derivative
@@ -265,3 +267,28 @@ import LeanYoungInterferenceDerivation
 #print axioms YoungInterference.DarkExteriorDecay.scaled_dark_well_bound
 #print axioms YoungInterference.DarkExteriorDecay.scaled_dark_well_vanishes
 #print axioms YoungInterference.DarkExteriorDecay.dark_well_vanishes_at_screen
+#print axioms YoungInterference.Centered.spring_control
+#print axioms YoungInterference.Centered.forced_spring_energy
+#print axioms YoungInterference.DarkExteriorDecay.exterior_material_free
+#print axioms YoungInterference.DarkExteriorDecay.dark_well_vanishes_throughout_exterior
+#print axioms YoungInterference.ExteriorStability.pair_load_form
+#print axioms YoungInterference.ExteriorStability.full_load_form
+#print axioms YoungInterference.ExteriorStability.operator_form
+#print axioms YoungInterference.ExteriorStability.operator_symmetric
+#print axioms YoungInterference.ExteriorStability.operator_nonnegative
+#print axioms YoungInterference.ExteriorStability.operator_upper
+#print axioms YoungInterference.ExteriorStability.depth_form_control
+#print axioms YoungInterference.ExteriorStability.forced_depth_bound
+#print axioms YoungInterference.ExteriorStability.path_trace_sq
+#print axioms YoungInterference.ExteriorStability.tile_response_is_native
+#print axioms YoungInterference.ExteriorStability.depth_paths_disjoint
+#print axioms YoungInterference.ExteriorStability.scalar_screen_trace
+#print axioms YoungInterference.ExteriorStability.raw_drive_stability
+#print axioms YoungInterference.ExteriorStability.raw_drive_vanishes_of_scaled_bound
+#print axioms YoungInterference.ExteriorStability.periodic_source_stability
+#print axioms YoungInterference.ExteriorStability.native_flight_wrap
+#print axioms YoungInterference.ExteriorStability.native_bulk_screen_stability
+#print axioms YoungInterference.DarkScreenLimit.dark_source_vanishes_at_raw_screen
+#print axioms YoungInterference.DarkScreenLimit.native_well_source_split
+#print axioms YoungInterference.DarkScreenLimit.native_dark_component_vanishes
+#print axioms YoungInterference.DarkScreenLimit.native_restoring_limit_iff_illuminated
