@@ -880,3 +880,92 @@ python -B -X utf8 experiments/layered_chi_compensation.py --scale 1
 python -B -X utf8 experiments/layered_chi_compensation.py --scale 2
 python -B -X utf8 experiments/layered_chi_compensation.py --scale 3
 ```
+
+## Signed illumination budget for the raw dark fringe
+
+The proof starts at owner `f657a51`, Core
+`c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7`. The relevant owner
+declarations are `raw_screen_from_compensation`,
+`LayeredMargins.margin_error_exact`,
+`RefinementDefect.drive_as_tested_primitive` and
+`ExteriorStability.screen_line_l2_bound`. They supply the same
+exact history, the signed power expansion, the terminal-aware
+temporal test and the finite cut-71 propagation estimate.
+Their existing statements do not bound the signed contribution
+of the actual nonlinear force uniformly through refinement.
+The two fresh discovery commands hit the existing shared registry
+coverage gaps. The recorded owner declarations, Core pin, and
+cached searches provide the checked handoffs.
+
+The strict gate requires bounding the adverse contribution at
+offsets 0, 18, 19 and 20 below the corresponding same-history
+power reserves as the lattice is refined. The measured distance,
+one incoming wave, live V3.7 evolution, raw detector and carrier
+phase remain those of the original flight. Source components in
+the proof are additive contributions from that one history. No
+second shot, frozen wall, prescribed outgoing amplitude or fitted
+phase can supply a pass. A finite numerical margin is a diagnostic.
+
+The planned estimate transfers one time difference to the actual
+detector weight. Test whether this makes accumulation of the
+signed nonlinear force small enough. Retain the exact sign in the
+bright/dark comparison and keep the dark quadratic cost.
+
+### Signed transfer and cutoff test
+
+`raw_margin_illumination_identity` uses the original raw amplitude
+and expands its power. The comparison reserve is contributed by the
+other drives on that same live history. The exact correction has a
+joint signed linear term, a favorable bright squared term and an
+adverse dark squared term. `illumination_tone_as_signed_sum` expresses
+the correction against differences of consecutive receiver weights.
+The two dark quadratures have their own signed tests.
+`raw_dark_fringe_eventually_of_time_budgets` proves all three raw
+fringe inequalities if bounds on the adverse time contributions and
+dark quadratures fit inside their reserves eventually. The three
+comparisons are offset 19 versus one fiftieth of the central power
+and versus the two adjacent offsets 18 and 20.
+
+`ReceiverTimeBound.receiver_difference_bound` proves that an interior
+detector weight difference is at most `h/(10*s^3)` on the actual
+clock and taper. `raw_drive_primitive_gain_before` turns this into
+a gain proportional to `1/s` on accumulated spatial norms of the
+signed force prefixes, including the final receiver weight. The
+exact detector taper can exclude later source times without changing
+the raw detector record.
+
+On the doubled grid, the numerical full-window spatial-prefix bound
+for illumination at offset 19 is 2.79e6 in native tone units. Cutting
+at the last possible active detector step reduces it to 1.28e4. The
+allowable dark-tone magnitude there for the tightest margin is
+1.96e-3 even when using the measured signed linear term. The spatial
+norm bound loses the cancellations needed to close the comparison,
+even inside the receiver window. That is a failure of this estimate.
+
+Using the signed detector sums, the largest observed adverse
+illumination cost, divided by the corresponding reserve among the
+three comparisons, is 0.000415% on the original grid, 0.001760% on
+the doubled grid, and 0.002107% on the tripled grid. These numbers use
+one originally launched wave and the full native fields. The cost
+uses the signed response and the dark squared term. It gives no
+credit for the favorable bright squared term.
+
+The stricter time-by-time test discards favorable linear steps only
+after the bright and dark responses are combined at each step. It
+also bounds each dark quadrature by its absolute sum over time.
+Its maximum cost relative to the matching reserve is 0.006996% on
+the original grid and 0.008492% on the doubled grid. Both pass all
+three comparisons numerically. The primitive and direct retarded
+representations agree within 3.7e-22 in tone units, and the raw
+readings match the original receipts exactly at the tested offsets.
+
+```text
+python -B -X utf8 experiments/layered_chi_compensation.py --scale 1 --primitive-budget
+python -B -X utf8 experiments/layered_chi_compensation.py --scale 2 --primitive-budget
+```
+
+The remaining implication is a uniform estimate of the projected
+source contributions and a corresponding live reserve over refinement.
+Binary64 margin checks supply evidence at finite grids. Neither a
+uniform signed bound on the actual force nor fringe preservation
+through arbitrary refinement is established by these measurements.

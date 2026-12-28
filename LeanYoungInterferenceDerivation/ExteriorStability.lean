@@ -500,7 +500,7 @@ theorem scalar_screen_trace (s : FixedScaleWall.Factor) (y : ℤ) (f : ℕ → T
       (mul_le_mul_of_nonneg_left hsum (by positivity))
     _ = _ := by ring
 
-private theorem weight_le (s : FixedScaleWall.Factor) (y : ℤ) (e : ℕ × Point) :
+theorem detector_weight_le (s : FixedScaleWall.Factor) (y : ℤ) (e : ℕ × Point) :
     ‖detectorWeight s y e‖ ≤ LayeredWall.h/(s : ℝ)^2 := by
   have hphase : ‖phasor (FixedScaleWall.waveAngle s*(e.1 : ℝ))‖ = 1 := by
     have h := normSq_phasor (FixedScaleWall.waveAngle s*(e.1 : ℝ))
@@ -535,7 +535,7 @@ theorem detector_weight_mass_le (s : FixedScaleWall.Factor) (y : ℤ) :
     linarith
   calc
     _ ≤ ∑ _ ∈ detectorEvents s y, LayeredWall.h/(s : ℝ)^2 :=
-      Finset.sum_le_sum (fun e _ => weight_le s y e)
+      Finset.sum_le_sum (fun e _ => detector_weight_le s y e)
     _ = ((7015*(s : ℕ)+1 : ℕ) : ℝ)*(detectorSites s y).card*
         (LayeredWall.h/(s : ℝ)^2) := by
       rw [Finset.sum_const, nsmul_eq_mul, detectorEvents]
@@ -663,7 +663,7 @@ theorem raw_drive_accumulated_l2 (s : FixedScaleWall.Factor) (y : ℤ)
         apply Finset.sum_le_sum
         intro x _
         rw [norm_mul]
-        exact mul_le_mul_of_nonneg_right (weight_le s y (n,x)) (norm_nonneg _)
+        exact mul_le_mul_of_nonneg_right (detector_weight_le s y (n,x)) (norm_nonneg _)
       _ ≤ _ := by
         rw [← Finset.mul_sum]
         exact mul_le_mul_of_nonneg_left ((screen_line_l2_bound s y f n).trans
@@ -721,7 +721,7 @@ theorem raw_drive_stability (s : FixedScaleWall.Factor) (y : ℤ) (f : ℕ → T
         apply Finset.sum_le_sum
         intro x _
         rw [norm_mul]
-        exact mul_le_mul_of_nonneg_right (weight_le s y (n,x)) (norm_nonneg _)
+        exact mul_le_mul_of_nonneg_right (detector_weight_le s y (n,x)) (norm_nonneg _)
       _ ≤ _ := by
         rw [← Finset.mul_sum]
         have htime : 0 ≤ LayeredWall.h := by norm_num [LayeredWall.h]
