@@ -3,6 +3,7 @@ defaultTargets = ["LeanYoungInterferenceDerivation"]
 
 [[lean_lib]]
 name = "LeanYoungInterferenceDerivation"
+allowNonModules = true
 
 [[require]]
 name = "C19Core"
