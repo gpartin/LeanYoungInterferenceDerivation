@@ -134,3 +134,17 @@ The reference textbook form is
 See [the proof design](DESIGN.md) for provider selection and claim gates.
 
 [Support independent mathematical research](https://emergentphysicslab.com/sponsor)
+
+## Independent outgoing Helmholtz kernel comparison
+
+The new additive comparison identifies each actual native spherical-trace
+tone with four pi times TauCeti's independent three-dimensional outgoing
+Helmholtz kernel at the real detector-to-source displacement, multiplied
+by the original pulse tone. The two-source amplitude and normalized
+local trace power agree exactly, and the existing native measured
+screen refinement theorem has that same independently expressed limit.
+This uses the original prepared pulse, geometry, positive frequency
+and readout; it is not a proof of arbitrary three-dimensional scattering,
+point-source distributional identities or empirical wave behavior.
+The independent provider is TauCeti (Apache-2.0), pin
+[8da081f](https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8).
