@@ -60,7 +60,7 @@ theorem outgoing_tone_eq_helmholtz (omega c : ℝ) (ho : 0 < omega) (hc : 0 < c)
   rw [← mul_assoc Complex.I]
   have hr' : (separation x y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  field_simp [hr', hpi] <;> ring
+  field_simp [hr', hpi]
 
 private theorem pair_tone_as_sum (omega c r0 r1 sign : ℝ) (g : ℝ → ℂ)
     (hg : Integrable (toneIntegrand omega g)) :
@@ -195,9 +195,9 @@ theorem kernel_screen_midline_controls :
   have hn : 2 * ((r⁻¹ : ℝ) : ℂ) ≠ 0 := mul_ne_zero (by norm_num)
     (Complex.ofReal_ne_zero.mpr (inv_ne_zero hr.ne'))
   constructor
-  · rw [intensity, hp]
+  · rw [Screen.intensity, hp]
     exact mul_pos (Complex.normSq_pos.mpr ht) (Complex.normSq_pos.mpr hn)
-  · rw [intensity, hm]
+  · rw [Screen.intensity, hm]
     simp
 
 end
